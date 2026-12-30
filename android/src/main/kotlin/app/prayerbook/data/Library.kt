@@ -25,6 +25,10 @@ data class DevotionOptions(
     val mode: PrayerMode = PrayerMode.GUIDED,
     val vibrate: Boolean = true,
     val countOnly: Boolean = false,
+    val timed: Boolean = false,
+    val assist: Boolean = false,
+    val focus: Boolean = false,
+    val firstMystery: Boolean = false,
 ) {
     init { require(seconds in allowedSeconds) }
     companion object { val allowedSeconds = 3..120 }
@@ -49,7 +53,7 @@ data class Preferences(
     val dailyPins: List<String?> = List(DAILY_PIN_COUNT) { null },
     val keepAwake: Boolean = false,
     val groupReading: Boolean = true,
-    val rosary: DevotionOptions = DevotionOptions(seconds = 20),
+    val rosary: DevotionOptions = DevotionOptions(seconds = 20, mode = PrayerMode.HANDS_FREE),
     val chaplet: DevotionOptions = DevotionOptions(seconds = 8),
     val guide: GuideOptions = GuideOptions(),
 )

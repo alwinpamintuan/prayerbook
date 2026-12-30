@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.prayerbook.R
+import app.prayerbook.model.readingPages
 import app.prayerbook.design.*
 import app.prayerbook.model.Item
 import app.prayerbook.model.pick
@@ -92,6 +93,14 @@ internal fun DailyRosary(
             }
         }
     }
+}
+
+internal fun Item.rosaryPlace(index: Int): String {
+    val cue = readingPages().getOrNull(index)?.firstOrNull() ?: return title
+    val place = if (cue.bead > 0) language.pick("Bead ${cue.bead}", "Butil ${cue.bead}") else cue.title
+    val chapter = cue.mystery ?: if (index < (physicalRosaryStart() ?: 0))
+        language.pick("Opening prayers", "Mga panimulang dasal") else language.pick("Closing prayers", "Pangwakas na dasal")
+    return if (cue.text == cue.mystery) chapter else "$place · $chapter"
 }
 
 internal fun Item.placeLabel(bookmark: Int, includeStep: Boolean = false): String {

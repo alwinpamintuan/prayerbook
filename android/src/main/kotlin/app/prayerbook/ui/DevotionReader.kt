@@ -10,7 +10,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.prayerbook.R
 import app.prayerbook.data.DevotionOptions
-import app.prayerbook.data.GuideMode
 import app.prayerbook.data.PrayerMode
 import app.prayerbook.design.*
 import app.prayerbook.model.*
@@ -42,6 +41,7 @@ internal fun DevotionReader(
         book != null -> prefs.rosary.copy(mode = book.session.rosaryMode)
         else -> prefs.rosary
     }
+    val standalone = !chaplet && book == null
     val path = remember(item, book?.section) { DevotionPath(book?.section?.pages ?: item.readingPages()) }
     val steps = path.steps
     var savedIndex by remember(item, linkedDay) {
@@ -61,22 +61,29 @@ internal fun DevotionReader(
     var reveal by remember { mutableStateOf<Int?>(null) }
     var jump by remember { mutableIntStateOf(0) }
     val cue = steps[index]
-    var focus by rememberSaveable(item.id) { mutableStateOf(false) }
-    var view by rememberSaveable(item.id) {
+    var focus by rememberSaveable(item.id, options.focus) { mutableStateOf(standalone && options.focus) }
+    var view by rememberSaveable(item.id, options.mode) {
         val resumeText = book != null && cue.decade > 0 && cue.text != cue.mystery
         mutableStateOf(if (resumeText) DecadeView.TEXT else DecadeView.ORDER)
     }
     val summaryMode = !chaplet && options.mode == PrayerMode.CONTEMPLATIVE && cue.decade > 0
-    val page = if (reflectAt == index) DevotionPage.MYSTERY
-        else if (summaryMode) path.contemplativePage(index, view)
-        else path.page(index, options.mode, linkedDay != null)
-    val handsFree = !chaplet && options.mode == PrayerMode.HANDS_FREE
-    val narrated = handsFree && prefs.guide.mode != GuideMode.SILENT
+    val timedRead = standalone && options.mode == PrayerMode.GUIDED && options.timed
+    val guidedPhysical = standalone && summaryMode && options.assist && view == DecadeView.TEXT
+    val automatic = options.mode == PrayerMode.HANDS_FREE || timedRead || guidedPhysical
+    val narrated = !chaplet && automatic && !timedRead
+    val page = when {
+        reflectAt == index -> DevotionPage.MYSTERY
+        summaryMode && !guidedPhysical -> path.contemplativePage(index, view)
+        automatic -> path.page(index, PrayerMode.HANDS_FREE, linkedDay != null)
+        else -> path.page(index, options.mode, linkedDay != null)
+    }
     val expanded = summaryMode && view != DecadeView.ORDER
     val canFocus = path.canFocus(index, page, options.mode)
     val focused = canFocus && focus
     val haptics = LocalHapticFeedback.current
     val top = model.stack.lastOrNull() as? Page.Reader
+    val localSession = remember(index) { GuideSession() }
+    val visit = top?.takeIf { standalone && it.item == item }
     val visible = active && (book != null || top?.item == (linkedDay ?: item))
     val covered = !visible || book?.covered == true || sheet != null || model.pendingLink != null || model.proposal != null
     val audio = model.playback.state.collectAsStateWithLifecycle()
@@ -93,7 +100,10 @@ internal fun DevotionReader(
         if (!visible || position !in steps.indices || position == index) return
         if (cue.id == "hail-mary-lead") actions.pauseReadingSample()
         val next = steps[position]
-        if (next.decade != cue.decade) view = DecadeView.ORDER
+        if (visit != null) visit.guideSession = GuideSession()
+        if (next.decade != cue.decade) {
+            view = if (standalone && next.text == next.mystery) DecadeView.REFLECTION else DecadeView.ORDER
+        } else if (guidedPhysical && next.bead == 0) view = DecadeView.ORDER
         if (options.vibrate) {
             val completedTen = (page != DevotionPage.TIMED || narrated) && position == index + 1 && cue.bead == 10
             val completedPage = page == DevotionPage.DECADE && position > index && next.decade != cue.decade
@@ -137,11 +147,13 @@ internal fun DevotionReader(
     val modes = { sheet = DevotionSheet.MODES }
     val choose = { sheet = DevotionSheet.PRAYERS }
     val previous = { go(index - 1) }
-    val next = {
-        val move = path.advance(index, handsFree, prefs.guide.mysteryPauseMillis)
+    fun forward(from: Int) {
+        val move = path.advance(from, standalone || narrated, prefs.guide.mysteryPauseMillis)
         go(move.index)
         if (move.pause) intermission = move.index
     }
+    val next = { forward(index) }
+    val playback = { sheet = DevotionSheet.PLAYBACK }
     val readingOptions: (Boolean) -> Unit = { sheet = if (it) DevotionSheet.READING else null }
     val language: @Composable () -> Unit = {
         if (book != null) {
@@ -153,59 +165,74 @@ internal fun DevotionReader(
             false, action = book.contents)
         else RoundAction(R.drawable.ic_list, item.navigationTitle(), false, action = choose)
     }
+    val readingButton: @Composable () -> Unit = {
+        ReadingOptionsButton(model, readingOptions, path.groups[index], extra = language)
+    }
     when {
-        silent -> PrayerSilence(model) { silentAt = -1 }
+        silent -> PrayerSilence(model, mystery = cue.mystery) { silentAt = -1 }
         narrated && page == DevotionPage.TIMED -> key(item, cue.decade) {
             val recording = remember(shelves, item.language) {
                 shelves.hailMaryRecording(item.language)
             }
             RosaryGuide(item, recording, path.groups[index], prefs.guide, prefs.musicVolume,
-                covered || playing, ::back, settings = { sheet = DevotionSheet.PLAYBACK },
+                covered || playing, ::back, settings = playback,
                 mystery = { reflectAt = index }, beads = { sheet = DevotionSheet.BEADS },
-                previous, next, modes, speed = { sheet = DevotionSheet.SPEED }, sound = { sheet = DevotionSheet.SOUND })
+                previous, next, modes, speed = { sheet = DevotionSheet.SPEED }, sound = { sheet = DevotionSheet.SOUND },
+                session = visit?.guideSession ?: localSession, reading = readingButton, physical = guidedPhysical,
+                onWait = { wait -> model.update { it.copy(guide = it.guide.copy(waitForResponse = wait)) } })
         }
         page == DevotionPage.MYSTERY -> key(cue.decade) {
-            fun pray(restart: Boolean) {
+            val returning = reflectAt == index || (summaryMode && cue.text != cue.mystery)
+            fun pray() {
                 reflectAt = -1
-                if (summaryMode) view = DecadeView.TEXT
-                go(path.afterReflection(index, restart))
+                intermission = -1
+                if (summaryMode) view = DecadeView.ORDER
+                if (!returning) go(path.afterReflection(index))
             }
-            if (intermission == index) {
+            if (intermission == index && !covered && !playing) {
                 PauseOnInterruption { intermission = -1 }
-                LaunchedEffect(covered, playing) {
-                    if (covered || playing) intermission = -1
-                    else {
-                        kotlinx.coroutines.delay(prefs.guide.mysteryPauseMillis ?: return@LaunchedEffect)
-                        if (intermission == index) pray(false)
-                    }
+                MysteryAnnouncement(item, cue, onBack = ::back, onStay = { intermission = -1 },
+                    onContinue = ::pray) {
+                    readingButton()
+                    list()
                 }
-            }
-            val canRestart = index > path.afterReflection(index, restart = true)
-            RosaryMeditation(item, cue, ::back, onBegin = { pray(false) },
-                onRestart = if (canRestart) ({ pray(true) }) else null,
-                onPause = { intermission = -1; silentAt = index }) {
-                ReadingOptionsButton(model, readingOptions, path.groups[index], extra = language)
-                list()
+            } else {
+                LaunchedEffect(index) { intermission = -1 }
+                RosaryMeditation(item, cue, ::back, onBegin = ::pray,
+                    returning = returning, physical = returning && summaryMode && view == DecadeView.REFLECTION,
+                    onPause = { silentAt = index }) {
+                    readingButton()
+                    list()
+                }
             }
         }
         page == DevotionPage.DECADE && !chaplet -> {
             RosaryDecade(item, path.groups, index, ::back,
                 onPrevious = { go(path.beforeDecade(index) - 1) },
-                onNext = { go(path.afterDecade(index)) },
+                onNext = { forward(path.afterDecade(index) - 1) },
                 onOpen = { view = DecadeView.TEXT; go(path.openRow(index, it)) },
                 onReflect = { view = DecadeView.REFLECTION }, onMode = modes,
-                bookletPart = book?.part, bookletId = book?.session?.spec?.id) {
-                if (book == null) ReadingOptionsButton(model, readingOptions, path.groups[index], extra = language)
-                list()
+                bookletPart = book?.part, bookletId = book?.session?.spec?.id,
+                onGuide = if (standalone && options.assist) ({ target -> view = DecadeView.TEXT; go(target) }) else null,
+                onOrder = if (standalone) choose else null) {
+                if (book == null) {
+                    readingButton()
+                    RoundAction(R.drawable.ic_settings_2, words("Prayer settings", "Mga setting"), action = playback)
+                } else list()
             }
         }
         focused -> FocusPrayer(item, path, index, previous, next, choose,
             beads = { sheet = DevotionSheet.BEADS }, controls = { focus = false })
+        standalone && page == DevotionPage.PRAYER -> RosaryReading(
+            item, path, index, options.mode, ::back, modes, choose, readingButton, playback,
+            reflect = { reflectAt = index }, beads = { sheet = DevotionSheet.BEADS },
+            focus = if (canFocus) ({ focus = true }) else null, previous = previous, next = next, finish = ::finish,
+        )
         else -> Column(Modifier.fillMaxSize().navigationBarsPadding()) {
             DevotionBar(model, item, options.mode, path.groups[index], ::back,
                 modes, readingOptions, book?.contents ?: choose,
                 focus = if (canFocus) ({ actions.pauseReadingSample(); focus = true }) else null,
-                playback = if (handsFree) ({ sheet = DevotionSheet.PLAYBACK }) else null,
+                playback = if (standalone || narrated) playback else null,
                 language = language)
             // Only the paper turns. Never mount an outgoing set of transport controls.
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -222,7 +249,7 @@ internal fun DevotionReader(
                     DevotionPage.LINKED_END -> LinkedChapletEnd(requireNotNull(linkedDay), item, cue, previous, ::finish)
                     DevotionPage.PRAYER -> GuidedPrayerPage(actions, item, path, index, shelves,
                         previous, next, ::finish, choose, linkedDay = dayNumber,
-                        introduceTimer = options.mode == PrayerMode.HANDS_FREE && !narrated && cue.decade == 1,
+                        introduceTimer = false,
                         previousPart = book?.previousPart, nextLabel = book?.nextLabel)
                     DevotionPage.MYSTERY -> Unit
                 }
@@ -234,7 +261,9 @@ internal fun DevotionReader(
         DevotionSheet.SPEED, DevotionSheet.SOUND ->
             RosaryQuickSheet(model, speed = sheet == DevotionSheet.SPEED) { sheet = null }
         DevotionSheet.BEADS -> BeadSheet(path, index, item, dismiss = { sheet = null }) { go(it) }
-        DevotionSheet.MODES -> PrayerModePicker(options.mode, item, path, index, dayNumber,
+        DevotionSheet.MODES -> if (standalone) {
+            RosaryWaysSheet(model, item.rosaryPlace(index)) { sheet = null }
+        } else PrayerModePicker(options.mode, item, path, index, dayNumber,
             dismiss = { sheet = null }) { mode, target ->
             if (mode != options.mode || target != index) {
                 if (playing) actions.controller?.pause()
@@ -249,14 +278,17 @@ internal fun DevotionReader(
             sheet = null
         }
         DevotionSheet.PRAYERS -> PrayerIndex(path.groups, index, item, close = { sheet = null },
+            restartDecade = if (standalone && cue.decade > 0) path.afterReflection(index, restart = true) else null,
             jump = { target ->
                 silentAt = -1
+                reflectAt = -1
+                intermission = -1
                 // Re-selecting the current timed bead must preserve its paused interval.
                 if (target != index || page != DevotionPage.TIMED) {
                     go(target)
                     if (!chaplet && options.mode == PrayerMode.CONTEMPLATIVE) {
                         val destination = steps[target]
-                        view = if (destination.text == destination.mystery) DecadeView.ORDER else DecadeView.TEXT
+                        view = if (destination.text == destination.mystery) DecadeView.REFLECTION else DecadeView.TEXT
                     }
                     reveal = target
                     jump++

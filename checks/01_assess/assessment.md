@@ -1,5 +1,11 @@
 # Technical assessment — expressive Android family preview
 
+## Release 0.12.1
+
+Slide one highlight between stationary speaker passages with the litany motion curve. Keep the standalone Rosary in the existing Compose reader. A visit owns an in-memory speaking turn. A change of pace or of view must not reset that turn or persist an intention. Keep the stable group position in ReadingProgress. Existing DataStore names remain readable, with separate English and Filipino choices on subsequent writes. Timed reading replaces the legacy silent hands-free presentation. The Chaplet and booklet session keep their existing navigation and independent positions.
+
+The offline English guide keeps its packaged cue boundaries. Filipino follows the text. No Room, pack, Studio, service, permission or asset change. Test the upgrade from version 24, interruptions and language conflicts on PrayerbookTest, and compare the same response bounds in both languages. Local tools are JBR 25, SDK 37.1 and Gradle 9.8.2.
+
 ## Release 0.12.0
 
 Keep one DevotionPath position per prayer. The reader owns the current bead and any interruption. A foreground Media3 player can clip the packaged English Hail Mary at the recorded handoff and wait for an answer without changing the library player's history. The Filipino edition uses visible, timed text. Leave other prayers manual and never start a recording from a bookmark alone.

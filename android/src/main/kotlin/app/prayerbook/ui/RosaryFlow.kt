@@ -36,8 +36,7 @@ internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>
         if (model.settings.value.rosary.mode != mode) {
             model.update { it.copy(rosary = it.rosary.copy(mode = mode)) }
         }
-        if (mode == PrayerMode.CONTEMPLATIVE) {
-            // The physical shortcut starts with the first decade, leaving the opening prayers in the index.
+        if (mode == PrayerMode.CONTEMPLATIVE && model.settings.value.rosary.firstMystery) {
             item.physicalRosaryStart()?.let { model.reading.mark(item, it) }
         }
         stage = RosaryStage.READ
@@ -146,7 +145,12 @@ internal fun RosaryLanguage(model: PrayerModel, source: Item, index: Int) {
         val page = model.stack.lastOrNull() as? Page.Reader ?: return
         if (page.item != source) return
         model.reading.mark(target, position)
-        model.stack[model.stack.lastIndex] = Page.Reader(target).also { it.intention = page.intention }
+        model.stack[model.stack.lastIndex] = Page.Reader(target).also {
+            if (position == index) {
+                it.intention = page.intention
+                it.guideSession = page.guideSession
+            }
+        }
         model.update { it.copy(language = other) }
     }
     ReadingLanguage(source.language) {
@@ -159,13 +163,13 @@ internal fun RosaryLanguage(model: PrayerModel, source: Item, index: Int) {
         text = { Text(target.title) },
         confirmButton = {
             TextButton(onClick = { switch(index) }) {
-                Text(words("Continue here", "Ituloy dito") + " · " + source.placeLabel(index, true))
+                Text(words("Continue here", "Ituloy dito") + " · " + source.rosaryPlace(index))
             }
         },
         dismissButton = {
             val saved = requireNotNull(pair.saved)
             TextButton(onClick = { switch(saved) }) {
-                Text(words("Resume", "Ituloy") + " · " + source.placeLabel(saved, true))
+                Text(words("Resume", "Ituloy") + " · " + target.rosaryPlace(saved))
             }
         })
 }

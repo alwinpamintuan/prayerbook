@@ -28,7 +28,11 @@ internal class LibrarySettings(private val store: DataStore<Stored>) {
 
     suspend fun update(change: (Preferences) -> Preferences) {
         // The screen may still be displaying the snapshot from before another write.
-        store.edit { stored -> stored.encode(change(stored.decode())) }
+        store.edit { stored ->
+            val current = stored.decode()
+            // A language change must leave the destination's Rosary profile untouched.
+            stored.encode(change(current), current.language)
+        }
     }
 }
 
@@ -69,34 +73,77 @@ private class DevotionKeys(prefix: String) {
     }
 }
 
-private val rosary = DevotionKeys("rosary")
 private val chaplet = DevotionKeys("chaplet")
-private val guideMode = stringPreferencesKey("guide_mode")
-private val guideSpeed = floatPreferencesKey("guide_speed")
-private val responseSeconds = intPreferencesKey("guide_response_seconds")
-private val prayerGap = intPreferencesKey("guide_gap")
-private val mysteryGap = intPreferencesKey("guide_between")
-private val guideSound = intPreferencesKey("guide_sound")
 
-private fun Stored.guideOptions(): GuideOptions {
-    val defaults = GuideOptions()
-    // Existing hands-free users originally chose a silent timer.
-    val fallback = if (this[stringPreferencesKey("rosary_mode")] == PrayerMode.HANDS_FREE.name)
-        GuideMode.SILENT else defaults.mode
-    return GuideOptions(
-        mode = GuideMode.entries.find { it.name == this[guideMode] } ?: fallback,
-        speed = this[guideSpeed]?.takeIf { it in GuideOptions.speeds } ?: defaults.speed,
-        responseSeconds = this[responseSeconds]?.takeIf { it in GuideOptions.responseRange } ?: defaults.responseSeconds,
-        gap = this[prayerGap]?.takeIf { it in 0..2 } ?: defaults.gap,
-        between = this[mysteryGap]?.takeIf { it in 0..2 } ?: defaults.between,
-        sound = this[guideSound]?.takeIf { it in 0..2 } ?: defaults.sound,
-    )
+/** The original keys remain a read-only fallback until each edition has its own settings. */
+private class RosaryKeys(prefix: String) {
+    private val devotion = DevotionKeys(prefix + "rosary")
+    private val mode = stringPreferencesKey(prefix + "rosary_mode")
+    private val timed = booleanPreferencesKey(prefix + "rosary_timed")
+    private val assist = booleanPreferencesKey(prefix + "rosary_assist")
+    private val focus = booleanPreferencesKey(prefix + "rosary_focus")
+    private val first = booleanPreferencesKey(prefix + "rosary_first_mystery")
+    private val guideMode = stringPreferencesKey(prefix + "guide_mode")
+    private val speed = floatPreferencesKey(prefix + "guide_speed")
+    private val response = intPreferencesKey(prefix + "guide_response_seconds")
+    private val gap = intPreferencesKey(prefix + "guide_gap")
+    private val between = intPreferencesKey(prefix + "guide_between")
+    private val sound = intPreferencesKey(prefix + "guide_sound")
+    private val wait = booleanPreferencesKey(prefix + "guide_wait")
+
+    fun present(store: Stored) = store.contains(mode)
+
+    fun reading(store: Stored, fallback: DevotionOptions): DevotionOptions {
+        val prefs = devotion.read(store, fallback)
+        val silent = store[mode] == PrayerMode.HANDS_FREE.name &&
+            (store[guideMode] == null || store[guideMode] == "SILENT")
+        return prefs.copy(
+            mode = if (silent) PrayerMode.GUIDED else prefs.mode,
+            timed = silent || store[timed] == true,
+            assist = store[assist] == true,
+            focus = store[focus] == true,
+            firstMystery = store[first] == true,
+        )
+    }
+
+    fun guide(store: Stored): GuideOptions {
+        val defaults = GuideOptions()
+        return GuideOptions(
+            mode = if (store[guideMode] == GuideMode.LEAD.name) GuideMode.LEAD else defaults.mode,
+            speed = store[speed]?.takeIf { it in GuideOptions.speeds } ?: defaults.speed,
+            responseSeconds = store[response]?.takeIf { it in GuideOptions.responseRange } ?: defaults.responseSeconds,
+            gap = store[gap]?.takeIf { it in 0..2 } ?: defaults.gap,
+            between = store[between]?.takeIf { it in 0..2 } ?: defaults.between,
+            sound = store[sound]?.takeIf { it in 0..2 } ?: defaults.sound,
+            waitForResponse = store[wait] == true,
+        )
+    }
+
+    fun write(store: MutablePreferences, reader: DevotionOptions, guide: GuideOptions) {
+        devotion.write(store, reader)
+        store[timed] = reader.timed
+        store[assist] = reader.assist
+        store[focus] = reader.focus
+        store[first] = reader.firstMystery
+        store[guideMode] = guide.mode.name
+        store[speed] = guide.speed
+        store[response] = guide.responseSeconds
+        store[gap] = guide.gap
+        store[between] = guide.between
+        store[sound] = guide.sound
+        store[wait] = guide.waitForResponse
+    }
 }
+
+private val legacyRosary = RosaryKeys("")
+private val editions = Language.entries.associateWith { RosaryKeys(it.name + "_") }
 
 internal fun Stored.decode(): Preferences {
     val defaults = Preferences()
+    val language = Language.entries.firstOrNull { it.name == this[languageKey] } ?: defaults.language
+    val rosary = editions.getValue(language).takeIf { it.present(this) } ?: legacyRosary
     return Preferences(
-        language = Language.entries.firstOrNull { it.name == this[languageKey] } ?: defaults.language,
+        language = language,
         seasonal = this[seasonalKey] ?: defaults.seasonal,
         music = this[musicKey] ?: defaults.music,
         speed = this[speedKey]?.takeIf { it.isFinite() && it > 0 } ?: defaults.speed,
@@ -109,15 +156,15 @@ internal fun Stored.decode(): Preferences {
         deviceColors = this[deviceColorsKey] ?: defaults.deviceColors,
         groupReading = this[groupReadingKey] ?: defaults.groupReading,
         keepAwake = this[keepAwakeKey] ?: defaults.keepAwake,
-        rosary = rosary.read(this, defaults.rosary),
+        rosary = rosary.reading(this, defaults.rosary),
         chaplet = chaplet.read(this, defaults.chaplet),
-        guide = guideOptions(),
+        guide = rosary.guide(this),
         alphabeticalFavorites = this[alphabeticalFavoritesKey] ?: defaults.alphabeticalFavorites,
         dailyPins = dailyPinKeys.map { key -> this[key]?.takeIf { it.isNotBlank() } },
     )
 }
 
-internal fun MutablePreferences.encode(value: Preferences) {
+internal fun MutablePreferences.encode(value: Preferences, edition: Language = value.language) {
     require(value.speed.isFinite() && value.speed > 0) { "Invalid playback speed." }
     require(value.musicVolume in 0f..1f) { "Invalid music volume." }
     this[languageKey] = value.language.name
@@ -133,14 +180,8 @@ internal fun MutablePreferences.encode(value: Preferences) {
     this[deviceColorsKey] = value.deviceColors
     this[groupReadingKey] = value.groupReading
     this[keepAwakeKey] = value.keepAwake
-    rosary.write(this, value.rosary)
+    editions.getValue(edition).write(this, value.rosary, value.guide)
     chaplet.write(this, value.chaplet)
-    this[guideMode] = value.guide.mode.name
-    this[guideSpeed] = value.guide.speed
-    this[responseSeconds] = value.guide.responseSeconds
-    this[prayerGap] = value.guide.gap
-    this[mysteryGap] = value.guide.between
-    this[guideSound] = value.guide.sound
     this[alphabeticalFavoritesKey] = value.alphabeticalFavorites
     dailyPinKeys.forEachIndexed { index, key ->
         val id = value.dailyPins.getOrNull(index)

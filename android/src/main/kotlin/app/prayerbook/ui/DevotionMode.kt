@@ -56,7 +56,7 @@ internal fun DevotionBar(
         verticalAlignment = Alignment.CenterVertically) {
         RoundAction(R.drawable.ic_arrow_left, words("Back", "Bumalik"), false, action = back)
         val label = words("Change prayer mode", "Baguhin ang paraan ng pagdarasal")
-        val modeName = mode.label()
+        val modeName = if (item.id.startsWith("rosary-")) mode.rosaryTitle() else mode.label()
         val colors = MaterialTheme.colorScheme
         Box(Modifier.weight(1f)) {
             Row(Modifier.heightIn(min = Space.touch)

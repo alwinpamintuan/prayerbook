@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import app.prayerbook.R
 import app.prayerbook.design.readingEntrance
 import prayerbook.core.Cue
 
@@ -21,6 +22,7 @@ internal fun RosaryLeaf(
     previous: (() -> Unit)?,
     advance: () -> Unit,
     header: (@Composable () -> Unit)? = null,
+    returning: Boolean = false,
     options: @Composable () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
@@ -40,7 +42,9 @@ internal fun RosaryLeaf(
                 }
             }
             options()
-            ReaderActions(forward, if (short) null else readMoreAction(scroll), previous, advance = advance)
+            ReaderActions(forward, if (short) null else readMoreAction(scroll), previous,
+                actionIcon = if (returning) R.drawable.ic_arrow_left else R.drawable.ic_arrow_right,
+                advance = advance)
         }
     }
 }

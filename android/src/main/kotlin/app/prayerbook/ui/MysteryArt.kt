@@ -3,9 +3,14 @@ package app.prayerbook.ui
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -23,13 +28,16 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import app.prayerbook.R
-import app.prayerbook.design.Space
-import app.prayerbook.design.illustration
-import app.prayerbook.design.printPainter
+import app.prayerbook.design.*
 import prayerbook.pack.Seal
 
 /** Give the words their natural height first. If even a small picture won't fit beside
@@ -54,7 +62,7 @@ internal fun IllustratedReading(
         val text = children[2].measure(natural)
         val available = bounds.minHeight - heading.height - text.height
         val gap = Space.row.roundToPx()
-        val height = (available - 2 * gap).coerceIn(112.dp.roundToPx(), maxArtHeight.roundToPx())
+        val height = (available - 2 * gap).coerceAtLeast(112.dp.roundToPx()).coerceAtMost(maxArtHeight.roundToPx())
         val illustration = children[1].measure(Constraints.fixed(bounds.maxWidth, height))
         val inset = maxOf(gap, (available - height) / 2)
         val top = heading.height + if (alignToHeading) minOf(inset, 22.dp.roundToPx()) else inset
@@ -83,6 +91,42 @@ private val rosaryArt = mapOf(
 internal fun mysteryIllustration(id: String, decade: Int): Int =
     if (id == "chaplet") Seal.MERCY.illustration
     else rosaryArt[id]?.getOrNull(decade - 1) ?: Seal.ROSARY.illustration
+
+/** A chapter plate opens the complete local painting without changing the reading position. */
+@Composable
+internal fun MysteryPlate(id: String, title: String, reference: String) {
+    val art = mysteryIllustration(id, 1)
+    var open by rememberSaveable(id) { mutableStateOf(false) }
+    val view = words("View painting", "Tingnan ang larawan")
+    val scrim = MaterialTheme.colorScheme.scrim
+    Box(Modifier.widthIn(max = 480.dp).fillMaxSize().clip(Space.corner)
+        .semantics { contentDescription = "$view · $title" }.press { open = true }) {
+        // Show the exchange between both figures in the Annunciation even in the shallower Filipino crop.
+        val bias = when (art) {
+            R.drawable.sorrowful, R.drawable.glorious -> -.66f
+            R.drawable.luminous -> -.58f
+            else -> -.16f
+        }
+        Artwork(art, Modifier.matchParentSize(), alignment = BiasAlignment(0f, bias))
+        Box(Modifier.align(Alignment.BottomEnd).padding(Space.gap).background(scrim.copy(alpha = .72f), CircleShape)
+            .size(36.dp), contentAlignment = Alignment.Center) {
+            Symbol(R.drawable.ic_focus, 18.dp, Color.White)
+        }
+    }
+    if (open) Dialog(onDismissRequest = { open = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.fillMaxSize().background(scrim).safeDrawingPadding().padding(vertical = Space.small),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.align(Alignment.End).padding(end = Space.gap)) {
+                RoundAction(R.drawable.ic_x, words("Close", "Isara"), tonal = false, tint = Color.White) { open = false }
+            }
+            Image(printPainter(art), title, Modifier.fillMaxWidth().weight(1f), contentScale = ContentScale.Fit)
+            Text(title, Modifier.padding(horizontal = Space.edge, vertical = Space.gap),
+                style = Type.smallHero, color = Color.White, textAlign = TextAlign.Center)
+            Text(reference, Modifier.padding(bottom = Space.row), style = Type.label, color = Color.White)
+        }
+    }
+}
 
 @Composable
 internal fun MysteryArt(id: String, decade: Int) {

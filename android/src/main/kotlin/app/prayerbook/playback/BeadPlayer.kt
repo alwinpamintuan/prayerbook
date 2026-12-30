@@ -10,6 +10,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.SilenceMediaSource
 import app.prayerbook.model.BeadPlan
+import app.prayerbook.model.GuidePosition
 
 /** Foreground-only guide. Its short clips must never replace the library queue,
  * change listening history, or resume on their own after the reader is covered. */
@@ -25,10 +26,18 @@ internal class BeadPlayer(context: Context, private val plan: BeadPlan) {
     val running get() = speech.playWhenReady && speech.playerError == null
     val ended get() = speech.playbackState == Player.STATE_ENDED
     val failed get() = speech.playerError != null
-    val responding get() = plan.responding(speech.currentMediaItemIndex, speech.currentPosition)
-    val secondsLeft get() = plan.secondsLeft(speech.currentMediaItemIndex, speech.currentPosition)
+    private var duration = 0
+    val position get() = plan.position(speech.currentMediaItemIndex, speech.currentPosition, duration)
 
-    init {
+    /** Keep the current sources across normal repeats. A one-off extension only
+     * lengthens this response, never the following bead or the stored preference. */
+    fun seek(at: GuidePosition) {
+        val start = plan.resume(at)
+        if (duration == start.duration) {
+            speech.seekTo(start.part, start.offsetMs)
+            return
+        }
+        duration = start.duration
         val first = plan.uri?.let { uri ->
             val item = MediaItem.Builder().setUri(uri)
             if (plan.leadOnly) {
@@ -39,9 +48,12 @@ internal class BeadPlayer(context: Context, private val plan: BeadPlan) {
         } ?: silence(if (plan.leadOnly) plan.handoffMs else plan.endMs)
         speech.setMediaSources(buildList {
             add(first)
-            if (plan.leadOnly) add(silence(plan.answerMs))
+            if (plan.leadOnly) add(silence(plan.mediaTime(duration * 1000L)))
             add(silence(plan.restMs))
-        })
+        }, start.part, start.offsetMs)
+    }
+
+    init {
         speech.setPlaybackSpeed(plan.guide.speed)
         speech.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
@@ -74,11 +86,6 @@ internal class BeadPlayer(context: Context, private val plan: BeadPlan) {
     fun pause() {
         speech.pause()
         background?.pause()
-    }
-
-    fun rewind() {
-        pause()
-        speech.seekTo(0, 0)
     }
 
     fun release() {

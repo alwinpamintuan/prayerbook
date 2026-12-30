@@ -1,6 +1,6 @@
 """Exercise the English guide on a disposable PrayerbookTest AVD at normal font size.
 
-Use a fresh debug install or the Lead me bead-five fixture left by a previous run.
+Use a fresh debug install or the Pray along / I’ll respond bead-five fixture left by a previous run.
 This changes the test bookmark and guide mode. It never resets application data.
 """
 
@@ -82,7 +82,7 @@ def main():
         shell("am", "start", "-W", "-n", APP + "/app.prayerbook.MainActivity")
 
     def paused(name):
-        screen("Lead me", BEAD, "Play")
+        screen("Pray along", "Your response", BEAD, "Play")
         image = run("exec-out", "screencap", "-p")
         if not image.startswith(b"\x89PNG\r\n\x1a\n"):
             raise SystemExit("Expected a PNG screenshot.")
@@ -91,15 +91,18 @@ def main():
     try:
         launch()
         if tap("Resume Rosary|Pray Rosary") == "Pray Rosary":
-            tap("Lead me")
+            tap("Both voices")
+            tap("I’ll respond")
+            tap("Apply")
             tap("Begin the Rosary")
             tap("Go to a bead")
             tap("First mystery")
+            time.sleep(1)  # Let the expanding section settle before tapping a bead.
             tap(r"First mystery, .*Bead 5")
         paused("before")
         tap("Play")
-        tap("Playback settings", "Pause", BEAD)
-        screen("Done", "Narration speed")
+        tap("Prayer settings", "Pause", BEAD)
+        screen("Apply", "Narration speed")
         shell("input", "keyevent", "BACK")
         paused("after-settings")
         launch()

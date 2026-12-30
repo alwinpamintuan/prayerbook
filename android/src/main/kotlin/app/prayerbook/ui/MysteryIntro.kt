@@ -1,15 +1,13 @@
 package app.prayerbook.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.BiasAlignment
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
@@ -30,12 +28,45 @@ internal fun RosaryMeditation(
     cue: Cue,
     onBack: () -> Unit,
     onBegin: () -> Unit,
-    onRestart: (() -> Unit)?,
+    returning: Boolean = false,
+    physical: Boolean = false,
     onPause: () -> Unit,
     headerActions: @Composable RowScope.() -> Unit,
 ) {
-    MeditationPage(item, cue, onBegin, onPause, onRestart = onRestart,
+    MeditationPage(item, cue, onBegin, onPause, returning = returning, physical = physical,
         header = { Header(item.title, onBack, headerActions) })
+}
+
+/** A timed transition identifies the mystery without putting a deadline on its meditation. */
+@Composable
+internal fun MysteryAnnouncement(
+    item: Item,
+    cue: Cue,
+    onBack: () -> Unit,
+    onStay: () -> Unit,
+    onContinue: () -> Unit,
+    durationMillis: Long = 5_000L,
+    headerActions: @Composable RowScope.() -> Unit,
+) {
+    val clock = remember(cue, durationMillis) {
+        MeditationTimer(durationMillis).toggle(SystemClock.elapsedRealtime())
+    }
+    val seconds = ((clock.remainingMillis() + 999L) / 1_000L).toInt()
+    if (seconds == 0) LaunchedEffect(clock) { onContinue() }
+    PrayerMoment(header = { Header(item.title, onBack, headerActions) }, dock = {
+        MomentLink(words("Continue now", "Magpatuloy"), R.drawable.ic_arrow_right, onContinue)
+        ReaderActions(words("Stay and reflect", "Manatili at magnilay"), more = null,
+            actionIcon = R.drawable.ic_contemplate, advance = onStay)
+    }) {
+        RosaryPrint(Modifier.fillMaxWidth().height(if (enlargedText) 112.dp else 190.dp))
+        Text(item.language.mysteryTitle(cue.decade), Modifier.padding(top = Space.gap, bottom = Space.small),
+            style = Type.label, color = MaterialTheme.colorScheme.primary)
+        ReaderTitle(cue.mystery ?: cue.text)
+        Box(Modifier.padding(vertical = Space.row)) { ReadingFlourish() }
+        val english = if (seconds == 1) "Our Father in 1 second" else "Our Father in $seconds seconds"
+        Text(words(english, "Ama Namin sa loob ng $seconds segundo"), style = Type.prayer,
+            textAlign = TextAlign.Center)
+    }
 }
 
 /** Routines supply their own header, previous action and silence state. */
@@ -78,41 +109,29 @@ private fun MeditationPage(
     onBegin: () -> Unit,
     onPause: () -> Unit,
     onPrevious: (() -> Unit)? = null,
-    onRestart: (() -> Unit)? = null,
+    returning: Boolean = false,
+    physical: Boolean = false,
     header: (@Composable () -> Unit)? = null,
 ) {
     val reflection = checkNotNull(mysteryReflection(item.id, cue.decade, item.language))
     val action = when {
-        onRestart == null -> words("Pray this decade", "Dasalin ang dekada")
-        cue.bead > 0 -> words("Continue at bead ${cue.bead}", "Ituloy sa ika-${cue.bead} na butil")
+        physical -> words("Back to my rosary", "Balik sa rosaryo")
+        !returning -> words("Pray this decade", "Dasalin ang dekada")
+        cue.bead > 0 -> words("Back to bead ${cue.bead}", "Balik sa ika-${cue.bead} na butil")
         else -> words("Continue", "Ituloy") + " · " + cue.title
     }
-    RosaryLeaf(cue, action, onPrevious, onBegin, header = header, options = {
-        FlowRow(horizontalArrangement = Arrangement.Center) {
-            PauseInSilence(onPause)
-            if (onRestart != null) {
-                TextButton(onClick = onRestart, modifier = Modifier.padding(bottom = Space.gap).heightIn(min = Space.touch)) {
-                    Text(words("Restart decade", "Ulitin ang dekada"), style = Type.action)
-                }
-            }
-        }
-    }) { content ->
+    RosaryLeaf(cue, action, onPrevious, onBegin, header = header, returning = returning || physical,
+        options = { PauseInSilence(onPause) }) { content ->
         val artHeight = when {
-            cue.decade != 1 -> 221.dp
-            item.language == Language.FIL -> 158.dp
-            else -> 201.dp
+            enlargedText -> 124.dp
+            cue.decade != 1 -> 170.dp
+            item.language == Language.FIL -> 156.dp
+            else -> 220.dp
         }
-        IllustratedReading(content, artHeight,
-            header = {}, art = {
-                when {
-                    cue.decade != 1 -> RosaryPrint(Modifier.fillMaxSize())
-                    // The wider crop keeps the angel, Mary and both arches in the frame.
-                    item.id == "rosary-joyful" -> Artwork(R.drawable.annunciation,
-                        Modifier.widthIn(max = 480.dp).fillMaxSize().clip(Space.large),
-                        alignment = BiasAlignment(0f, -.2f))
-                    else -> MysteryArt(item.id, cue.decade)
-                }
-            }) {
+        IllustratedReading(content, artHeight, header = {}, art = {
+            if (cue.decade == 1) MysteryPlate(item.id, cue.mystery ?: cue.text, reflection.reference)
+            else RosaryPrint(Modifier.fillMaxSize())
+        }) {
             MysteryReading(item, cue, reflection)
         }
     }
@@ -125,15 +144,19 @@ private fun MysteryReading(item: Item, cue: Cue, reflection: MysteryReflection) 
     // The final two Glorious mysteries reflect on images, not eyewitness accounts.
     val reference = if (item.id == "rosary-glorious" && cue.decade >= 4)
         words("Reflecting on", "Pagninilay sa") + " " + reflection.reference else reflection.reference
-    Text(item.language.mysteryTitle(cue.decade) + " · " + reference,
-        Modifier.padding(top = if (compact) Space.row else Space.edge),
-        style = Type.label, color = accent, textAlign = TextAlign.Center)
-    Text(cue.mystery ?: cue.text, Modifier.padding(top = 10.dp).semantics { heading() },
+    FlowRow(Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(top = if (compact) Space.small else Space.gap),
+        horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(item.language.mysteryTitle(cue.decade), Modifier.padding(end = Space.gap),
+            style = Type.action, color = accent)
+        Text(reference, style = Type.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    Text(cue.mystery ?: cue.text, Modifier.padding(top = if (compact) Space.gap else Space.edge).semantics { heading() },
         textAlign = TextAlign.Center, style = (if (compact || enlargedText) Type.compactHero else Type.hero)
             .copy(lineBreak = LineBreak.Heading))
     val script = Type.supportingPrayer
     val gap = if (compact) Space.gap else Space.row
-    Text(reflection.scene, Modifier.padding(top = gap), style = script, textAlign = TextAlign.Center)
+    Text(reflection.scene, Modifier.padding(top = gap), style = script.copy(lineBreak = LineBreak.Heading),
+        textAlign = TextAlign.Center)
     Text(reflection.question, Modifier.padding(top = if (compact) Space.row else Space.edge),
         color = accent, textAlign = TextAlign.Center,
         style = Type.focusPrayer.copy(fontStyle = Type.coverEmphasis.fontStyle, lineBreak = LineBreak.Heading))

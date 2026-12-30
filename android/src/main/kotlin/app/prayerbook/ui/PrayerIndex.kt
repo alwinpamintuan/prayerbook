@@ -66,6 +66,7 @@ internal fun PrayerIndex(
     favorite: (@Composable () -> Unit)? = null,
     rows: List<ContentsRow>? = null,
     offerBeginning: Boolean = false,
+    restartDecade: Int? = null,
 ) {
     val steps = remember(groups) { groups.map { it.first() } }
     fun select(position: Int) {
@@ -78,6 +79,11 @@ internal fun PrayerIndex(
             Text(item.navigationTitle(), Modifier.weight(1f).semantics { heading() }, style = Type.section)
             favorite?.invoke()
             RoundAction(R.drawable.ic_x, words("Close", "Isara"), tonal = false, action = close)
+        }
+        if (restartDecade != null) {
+            SectionAction(words("Restart this decade", "Ulitin ang dekadang ito"), R.drawable.ic_refresh_cw) {
+                select(restartDecade)
+            }
         }
         if (offerBeginning && index > 0) {
             FilledTonalButton(onClick = { select(0) }, modifier = Modifier.padding(horizontal = Space.edge)

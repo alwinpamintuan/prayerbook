@@ -1,6 +1,6 @@
 package app.prayerbook.data
 
-enum class GuideMode { SILENT, TOGETHER, LEAD }
+enum class GuideMode { TOGETHER, LEAD }
 
 /** Independent of the library player's speed and music preferences. */
 data class GuideOptions(
@@ -10,6 +10,7 @@ data class GuideOptions(
     val gap: Int = 1,
     val between: Int = 2,
     val sound: Int = 0,
+    val waitForResponse: Boolean = false,
 ) {
     init {
         require(speed in speeds && responseSeconds in responseRange)
@@ -26,6 +27,7 @@ data class GuideOptions(
         responseSeconds = if (edited.responseSeconds != opened.responseSeconds) edited.responseSeconds else responseSeconds,
         gap = if (edited.gap != opened.gap) edited.gap else gap,
         between = if (edited.between != opened.between) edited.between else between,
+        waitForResponse = if (edited.waitForResponse != opened.waitForResponse) edited.waitForResponse else waitForResponse,
         sound = if (edited.sound != opened.sound) edited.sound else sound,
     )
 

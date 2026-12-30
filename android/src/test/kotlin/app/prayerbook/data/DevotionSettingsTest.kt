@@ -3,6 +3,7 @@ package app.prayerbook.data
 import androidx.datastore.preferences.core.*
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import prayerbook.core.Language
 
 class DevotionSettingsTest {
     @Test fun anOpenGuideDraftOnlySavesTheFieldsThatChanged() {
@@ -35,7 +36,23 @@ class DevotionSettingsTest {
             intPreferencesKey("guide_between") to -1,
             intPreferencesKey("guide_gap") to 7,
         )
-        assertEquals(GuideOptions(mode = GuideMode.SILENT), store.decode().guide)
+        assertEquals(GuideOptions(), store.decode().guide)
+        assertEquals(DevotionOptions(20, timed = true), store.decode().rosary)
+        store[stringPreferencesKey("guide_mode")] = "SILENT"
+        assertEquals(DevotionOptions(20, timed = true), store.decode().rosary)
+    }
+
+    @Test fun switchingLanguagePreservesBothProfilesAndLegacyPreferences() {
+        val store = mutablePreferencesOf(stringPreferencesKey("guide_mode") to "LEAD")
+        val original = store.decode()
+        val physical = original.rosary.copy(mode = PrayerMode.CONTEMPLATIVE, assist = true, firstMystery = true)
+        store.encode(original.copy(language = Language.FIL, rosary = physical), Language.EN)
+        assertEquals(original.copy(language = Language.FIL), store.decode())
+        val ownResponse = original.guide.copy(waitForResponse = true)
+        store.encode(original.copy(guide = ownResponse), Language.FIL)
+        assertEquals(original.copy(rosary = physical), store.decode())
+        store.encode(store.decode().copy(language = Language.FIL), Language.EN)
+        assertEquals(ownResponse, store.decode().guide)
     }
 
     @Test fun legacyAndUnknownValuesUsePerDevotionDefaults() {

@@ -51,10 +51,11 @@ internal fun ReaderActions(
     previous: (() -> Unit)? = null,
     finish: Boolean = false,
     paired: Boolean = false,
+    actionIcon: Int = if (finish) R.drawable.ic_check else R.drawable.ic_arrow_right,
     advance: () -> Unit
 ) {
     val forward = if (more != null) words("Read more", "Basahin pa") else label
-    val icon = if (finish && more == null) R.drawable.ic_check else R.drawable.ic_arrow_right
+    val icon = if (more == null) actionIcon else R.drawable.ic_arrow_right
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(bottom = Space.gap)) {
         val compact = maxWidth < 316.dp || LocalDensity.current.fontScale > 1.15f

@@ -17,12 +17,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.prayerbook.R
+import app.prayerbook.data.GuideMode
 import app.prayerbook.data.PrayerMode
+import app.prayerbook.data.Preferences
 import app.prayerbook.design.*
 import app.prayerbook.model.Collection
 import app.prayerbook.model.Intention
 import app.prayerbook.model.Item
 import app.prayerbook.model.PrayerModel
+import prayerbook.core.Language
 
 @Composable
 private fun Intention?.shortLabel() = when (this) {
@@ -40,10 +43,12 @@ internal fun BeforePrayer(
     var choosing by remember { mutableStateOf(false) }
     var playback by remember { mutableStateOf(false) }
     val prefs by model.settings.collectAsStateWithLifecycle()
+    val options = prefs.rosary
+    val firstMystery = options.mode == PrayerMode.CONTEMPLATIVE && options.firstMystery
     PrayerMoment(
         header = {
             Header(Collection.ROSARY.title(item.language), onBack) {
-                RoundAction(R.drawable.ic_settings_2, words("Playback settings", "Mga setting ng gabay")) {
+                RoundAction(R.drawable.ic_settings_2, words("Prayer settings", "Mga setting ng dasal")) {
                     playback = true
                 }
             }
@@ -52,28 +57,23 @@ internal fun BeforePrayer(
             ChapelPrint(Modifier.widthIn(max = 460.dp).fillMaxSize().clip(Space.large))
         },
         dock = {
-            MomentLink(words("Use my own rosary", "Gamitin ang aking rosaryo"), R.drawable.ic_devotion) {
-                onBegin(PrayerMode.CONTEMPLATIVE)
-            }
-            ReaderActions(words("Begin the Rosary", "Simulan ang Rosaryo"), more = null) {
-                onBegin(PrayerMode.HANDS_FREE)
-            }
+            val action = if (firstMystery) words("Begin first mystery", "Unang misteryo")
+                else words("Begin the Rosary", "Simulan ang Rosaryo")
+            ReaderActions(action, more = null) { onBegin(options.mode) }
         },
     ) {
-        val compact = shortPrayerWindow || enlargedText
-        Spacer(Modifier.height(if (compact) Space.hair else Space.small))
         TextButton(onClick = onMysteries) {
             Text(item.title, style = Type.action, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, false))
             Symbol(R.drawable.ic_chevron_right, 16.dp)
         }
         ReaderTitle(words("Before we begin", "Bago magsimula"))
-        MomentText(words(
-            "Take a quiet breath. Who would you like to pray for today?",
-            "Huminga nang marahan. Sino ang nais mong ipagdasal ngayon?",
-        ))
-        Spacer(Modifier.height(if (compact) Space.gap else Space.section))
         val colors = MaterialTheme.colorScheme
-        Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).clip(Space.corner)
+        Text(words("Take a quiet breath. Who is in your heart today?",
+            "Huminga nang marahan. Sino ang nais mong ipagdasal?"),
+            Modifier.widthIn(max = 324.dp).padding(top = Space.small), textAlign = TextAlign.Center,
+            style = Type.supportingPrayer.copy(lineBreak = LineBreak.Heading), color = colors.onSurfaceVariant)
+        Spacer(Modifier.height(Space.row))
+        Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(Space.corner)
             .background(colors.surfaceContainer).press { choosing = true }
             .padding(horizontal = Space.row, vertical = Space.gap),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.gap)) {
@@ -82,11 +82,23 @@ internal fun BeforePrayer(
                 Modifier.weight(1f), style = Type.strong)
             Symbol(if (intention == null) R.drawable.ic_chevron_right else R.drawable.ic_pencil, 20.dp, colors.primary)
         }
-        Text(words("How would you like to pray?", "Paano mo nais magdasal?"),
-            Modifier.padding(top = if (compact) Space.gap else Space.edge, bottom = Space.gap),
+        Text(rosaryQuestion(),
+            Modifier.padding(top = Space.edge, bottom = Space.gap),
             style = Type.strong, textAlign = TextAlign.Center)
-        RosaryModePicker(prefs.guide.mode) { mode ->
-            model.update { it.copy(guide = it.guide.copy(mode = mode)) }
+        RosaryModePicker(options.mode) { mode ->
+            model.updateDevotion(false) { it.copy(mode = mode) }
+        }
+        if (options.mode == PrayerMode.CONTEMPLATIVE) {
+            Spacer(Modifier.height(Space.small))
+            GuideSegments(listOf(words("Opening prayers", "Mga panimula"), words("First mystery", "Unang misteryo")),
+                if (options.firstMystery) 1 else 0) { selection ->
+                model.updateDevotion(false) { it.copy(firstMystery = selection == 1) }
+            }
+            AssistSwitch(options.assist) { enabled ->
+                model.updateDevotion(false) { it.copy(assist = enabled) }
+            }
+        } else {
+            OpeningPreference(prefs) { playback = true }
         }
     }
     if (playback) RosaryPlaybackSheet(model) { playback = false }
@@ -96,6 +108,38 @@ internal fun BeforePrayer(
             choosing = false
         }
     }
+}
+
+@Composable
+private fun OpeningPreference(prefs: Preferences, settings: () -> Unit) {
+    val read = prefs.rosary.mode == PrayerMode.GUIDED
+    val textOnly = phraseGuide || prefs.language == Language.FIL
+    val responds = prefs.guide.mode == GuideMode.LEAD
+    val label = when {
+        read && prefs.rosary.timed -> words("Timed beads", "Takdang oras bawat butil")
+        read -> words("At my pace", "Sariling bilis")
+        textOnly -> words("Text only · ", "Teksto lang · ") + prefs.guide.mode.responseLabel()
+        else -> prefs.guide.mode.responseLabel()
+    }
+    val icon = when {
+        read && !prefs.rosary.timed -> R.drawable.ic_book_open
+        read || textOnly -> R.drawable.ic_pace_clock
+        responds -> R.drawable.ic_heart
+        else -> R.drawable.ic_family
+    }
+    TextButton(onClick = settings, modifier = Modifier.heightIn(min = Space.touch)) {
+        Symbol(icon, 19.dp)
+        Text(label, Modifier.weight(1f, false).padding(horizontal = Space.small),
+            style = Type.action, textAlign = TextAlign.Center)
+        Symbol(R.drawable.ic_chevron_right, 18.dp)
+    }
+    GuideHint(when {
+        read -> prefs.rosary.readHint()
+        phraseGuide -> words("Read one phrase at a time.", "Basahin nang paisa-isa ang mga bahagi.")
+        prefs.language == Language.FIL -> "Sa bawat dekada, sundan ang gabay sa sampung Aba Ginoong Maria."
+        responds -> "Read the opening prayers. Tap Play for the Hail Marys and say each response."
+        else -> "Read the opening prayers. Tap Play for the ten Hail Marys in each decade."
+    })
 }
 
 @Composable
@@ -150,8 +194,9 @@ internal fun PrayerAmen(
         PeaceDove(Modifier.width(if (compact) 242.dp else 288.dp).aspectRatio(292f / 236f))
         Spacer(Modifier.height(if (compact) Space.edge else 34.dp))
         Text("Amen.", Modifier.semantics { heading() }, style = if (compact) Type.amen else Type.amenLarge)
-        MomentText(words("Thank you, Lord, for this time with You.", "Salamat, Panginoon, sa sandaling kapiling Ka."),
-            thanksgiving = true)
+        Text(words("Thank you, Lord, for this time with You.", "Salamat, Panginoon, sa sandaling kapiling Ka."),
+            Modifier.widthIn(max = 330.dp).padding(top = Space.row),
+            style = Type.focusPrayer.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center)
         Spacer(Modifier.height(Space.edge))
         ReadingFlourish()
         if (intention != null) {
@@ -179,14 +224,6 @@ internal fun PrayerAmen(
 }
 
 @Composable
-private fun MomentText(text: String, thanksgiving: Boolean = false) {
-    val style = if (thanksgiving) Type.focusPrayer else Type.prayer
-    Text(text, Modifier.widthIn(max = 330.dp).padding(top = Space.row),
-        style = style.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center,
-        color = if (thanksgiving) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
-}
-
-@Composable
 internal fun PauseInSilence(onPause: () -> Unit) =
     MomentLink(words("Pause in silence", "Manahimik muna"), R.drawable.ic_contemplate, onPause)
 
@@ -208,7 +245,9 @@ internal fun PrayerMoment(
     body: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
-    val limitedHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 500.dp * fontScale }
+    // The illustrated opening has just one docked action, which can stay visible at large text sizes.
+    val minimum = if (illustration != null) 280.dp else 500.dp
+    val limitedHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < minimum * fontScale }
     val whole = if (limitedHeight) Modifier.statusBarsPadding().verticalScroll(scroll) else Modifier
     Column(Modifier.fillMaxSize().navigationBarsPadding().then(whole), horizontalAlignment = Alignment.CenterHorizontally) {
         header()
@@ -221,7 +260,8 @@ internal fun PrayerMoment(
             // Fit the illustration around the labels before asking anyone to scroll to choose a mode.
             BoxWithConstraints(area.fillMaxWidth()) {
                 val page = if (limitedHeight) reading else reading.heightIn(min = maxHeight)
-                IllustratedReading(page, 211.dp, header = {}, art = illustration, reading = body)
+                IllustratedReading(page, if (enlargedText) 124.dp else 201.dp,
+                    header = {}, art = illustration, reading = body)
             }
         }
         dock()

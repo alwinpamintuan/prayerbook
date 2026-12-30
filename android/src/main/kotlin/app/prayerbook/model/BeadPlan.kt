@@ -23,11 +23,32 @@ internal class BeadPlan(val guide: GuideOptions, recording: Item?, cues: List<Cu
     val restMs = (guide.gapMillis * guide.speed).roundToLong()
 
     fun responding(part: Int, positionMs: Long) = part > 0 || (!leadOnly && positionMs >= handoffMs)
-    fun secondsLeft(part: Int, positionMs: Long): Int {
-        if (!leadOnly || part != 1) return 0
-        val second = answerMs / guide.responseSeconds
-        return ((answerMs - positionMs + second - 1) / second).toInt().coerceIn(0, guide.responseSeconds)
+    fun secondsLeft(part: Int, positionMs: Long) = position(part, positionMs).seconds
+
+    data class Start(val part: Int, val offsetMs: Long, val duration: Int)
+
+    fun position(part: Int, positionMs: Long, duration: Int = guide.responseSeconds): GuidePosition = when {
+        part == restPart -> GuidePosition(true, wallTime(positionMs), rest = true)
+        leadOnly && part == 1 -> GuidePosition(true, wallTime(positionMs), duration)
+        responding(part, positionMs) -> GuidePosition(true, positionMs - handoffMs)
+        else -> GuidePosition(elapsedMs = positionMs)
     }
+
+    fun resume(at: GuidePosition): Start {
+        val duration = guide.responseSeconds
+        return when {
+            at.rest -> Start(restPart, mediaTime(at.elapsedMs).coerceAtMost(restMs - 1), duration)
+            !at.reply -> Start(0, at.elapsedMs.coerceAtMost(handoffMs - 1), duration)
+            leadOnly && at.duration > 0 -> Start(1, mediaTime(at.elapsedMs), at.duration)
+            leadOnly -> Start(1, 0, duration)
+            at.duration > 0 -> Start(0, handoffMs, duration)
+            else -> Start(0, (handoffMs + at.elapsedMs).coerceAtMost(endMs - 1), duration)
+        }
+    }
+
+    private val restPart get() = if (leadOnly) 2 else 1
+    private fun wallTime(ms: Long) = (ms / guide.speed.toDouble()).roundToLong()
+    fun mediaTime(ms: Long) = (ms * guide.speed.toDouble()).roundToLong()
 
     private fun readingTime(cue: Cue) = (cue.text.length * 95L).coerceIn(6000L, 18000L)
 }
