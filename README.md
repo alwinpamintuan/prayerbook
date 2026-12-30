@@ -25,18 +25,27 @@ The bundled prayers work without an account. YouTube bookmarks need a connection
 
 ## Build on Windows
 
-Use Android Studio's bundled JDK, Android SDK Platform 37.1, Build Tools 36.0.0, Python 3.10+ and FFmpeg for the audio checks. The code targets JVM 17 bytecode. The verified host has JBR 25. The wrapper resolves dependencies on the first build.
+Open a checkout in PowerShell 7 on Windows x64. Install Android Studio with its bundled JDK (tested on JBR 25), Android SDK Platform 37.1, Build Tools 36.0.0 and Platform Tools. Install Python 3.10+ and place FFmpeg on PATH or set `FFMPEG` to the executable. The Gradle wrapper downloads the build tools and dependencies on first use. No backend or credentials are needed.
+
+The Kotlin modules target JVM 17 bytecode. See [architecture and data flow](ARCHITECTURE.md) for the Compose, Media3, Room and DataStore boundaries.
 
 ```powershell
 $env:JAVA_HOME = "$env:ProgramFiles/Android/Android Studio/jbr"
 $env:ANDROID_HOME = "$env:USERPROFILE/AppData/Local/Android/Sdk"
-.\gradlew.bat :core:test :core:exportGuides :android:assembleDebug :android:assembleDebugAndroidTest :android:testDebugUnitTest :android:lintDebug :studio:test :studio:installDist
-.\studio\PrayerbookStudio.cmd --check
-python -I narration/compile.py --check
-python -I _tools/links.py --skip build
+.\_tools\verify.ps1
 ```
 
-Android produces `android/build/outputs/apk/debug/android-debug.apk`. The desktop distribution is under `studio/build/install/PrayerbookStudio/`. The launcher builds it if missing. Rebuild with `:studio:installDist` after source edits. [Design system](design/system.md) · [Verification instructions](checks/03_verify/CONTEXT.md)
+For development, open the root project in Android Studio and run the Android debug variant on a test emulator, or use `.\gradlew.bat :studio:run` for the editor. For a quick JVM check run `.\gradlew.bat :core:test :android:testDebugUnitTest :studio:test`.
+
+The [verification script](_tools/verify.ps1) compiles the apps and Android instrumentation, runs JVM tests, checks screen tokens, runs debug and release lint, exports guides, checks audio and links, and verifies the Studio launcher. Use `-Offline` once the wrapper and dependencies are cached. Rebuild the installed editor with `:studio:installDist` after source edits.
+
+| Gradle task | Output |
+| --- | --- |
+| `:android:assembleDebug` | `android/build/outputs/apk/debug/android-debug.apk` |
+| `:android:assembleRelease` | `android/build/outputs/apk/release/android-release-unsigned.apk` |
+| `:studio:installDist` | `studio/build/install/PrayerbookStudio/` |
+
+The [Windows workflow](.github/workflows/verify.yml) runs on pull requests or manual dispatch. It also scans the checkout with Gitleaks and checks resolved Maven dependencies against OSV. To preview the coordinates locally run `python -I _tools/audit.py --list --gradle-offline`. Run `python -I _tools/audit.py` to send the validated public names and versions to OSV. The `--gradle-offline` flag controls Gradle resolution only. With Gitleaks installed, use `gitleaks git --redact --no-banner .` for a local history scan.
 
 ## Device verification
 
@@ -45,19 +54,20 @@ Use a dedicated Android emulator named PrayerbookTest. Confirm the serial before
 ```powershell
 $adb = "$env:ANDROID_HOME/platform-tools/adb.exe"
 $serial = "emulator-5594"
-& $adb -s $serial emu avd name
+if ((& $adb -s $serial emu avd name | Select-Object -First 1) -ne 'PrayerbookTest') { throw 'Check the test emulator serial.' }
 & $adb -s $serial install -r android/build/outputs/apk/debug/android-debug.apk
 & $adb -s $serial install -r android/build/outputs/apk/androidTest/debug/android-debug-androidTest.apk
 & $adb -s $serial shell am instrument -w -e notClass app.prayerbook.pack.StudioTransferTest app.prayerbook.debug.test/androidx.test.runner.AndroidJUnitRunner
 .\_tools\studio-transfer.ps1 -Serial $serial
 ```
 
+On an unlocked, disposable English fixture with normal text size, run `python -I _tools/rosary-smoke.py --serial $serial`. Start with fresh debug data or the **Lead me**, first mystery, bead-five bookmark left by the check. It changes test progress, checks pause and restart, and saves captures under `.work/rosary-smoke/`. See [device and release checks](checks/03_verify/CONTEXT.md) for manual coverage.
+
 The [roadmap](GOAL.md) tracks the remaining family review and public release work. No public release, account service or automatic upload is configured.
 
 ## Review packages
 
-After the build, run `./_tools/package.ps1` in PowerShell 7 to write the APK and Windows Studio ZIP under `build/review/`. Extract the complete archive before opening PrayerbookStudio.cmd. The Windows package uses your installed Java runtime or Android Studio JBR. Pair with a code or file from Studio.
-
+After verification run `.\_tools\package.ps1`. Use the returned `manifest.json` in `build/review/Prayerbook-<version>-<code>-<UTC>/` to identify the matching debug APK and Windows Studio ZIP and verify their SHA-256 hashes with `Get-FileHash`. Older loose files may be stale. Extract the complete ZIP before opening PrayerbookStudio.cmd. The Windows package uses your installed Java runtime or Android Studio JBR. Pair with a code or file from Studio. Signing and distribution are separate release steps.
 
 ## Contributing
 

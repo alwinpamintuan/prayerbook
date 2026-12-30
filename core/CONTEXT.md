@@ -2,7 +2,7 @@
 
 ## Inputs
 - Reference in [content sources](CONTENT.md) and [assessment](../checks/01_assess/assessment.md).
-- Working sources in `src/main/kotlin/prayerbook/core/` or `src/main/kotlin/prayerbook/pack/`.
+- Working sources under `src/main/kotlin/prayerbook/` in `core/`, `devotions/` and `pack/`.
 
 ## Process
 1. Update the relevant model, rule or importer and its tests. Keep Android and desktop dependencies outside this module.

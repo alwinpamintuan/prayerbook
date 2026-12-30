@@ -18,6 +18,14 @@ Start at [the persistent goal](GOAL.md) for current release scope and evidence. 
 
 Use only the needed contracts. Keep personal exports, credentials and private audio takes out of source control. Check the selected device serial before installing test packages.
 
+## Implementation and verification
+
+- Read [architecture](ARCHITECTURE.md) for ownership. Search for existing implementations, callers, tests and resources first. Prefer the smallest coherent change. Add files only for a distinct responsibility in the owning module. Avoid parallel systems and unrelated refactoring.
+- Keep shared rules in Core. Reuse Android design controls, theme tokens, catalog projections and storage APIs, and Studio widgets and Core validators. Update preferences from the current value inside the transaction. Check dynamic icon names and Studio resource packaging before removing assets.
+- Use the Gradle wrapper, Kotlin, Compose, existing AndroidX libraries and project scripts. Justify new dependencies in assessment after checking current tools, compatibility, licensing and security. Get approval for stack changes, major upgrades, schema or protocol changes, destructive work and changes to intended behavior or design. Preserve applied migrations and stable IDs.
+- Add regression coverage before changing important behavior. Run affected module tests and the [Windows verification commands](README.md) before completion. Include the relevant device or transfer checks and compare screens for UI work. Run the Maven audit after dependency changes. Report any checks you could not run.
+- Keep docs synchronized. Put scratch output in ignored work directories. Leave no obsolete implementation or temporary files in the change. Confirm consumers and ownership before deletion.
+
 ## Git and releases
 
 - Begin with `git status --short --branch` and the latest release tag. Preserve edits outside your assignment. Review the staged diff and run `git diff --cached --check` before committing.
