@@ -1,8 +1,14 @@
 # Prayerbook
 
+[English website](https://alwinpamintuan.github.io/prayerbook/) · [Sa Filipino](https://alwinpamintuan.github.io/prayerbook/fil/) · [Try the Rosary demo](https://alwinpamintuan.github.io/prayerbook/#demo)
+
 An offline Catholic prayer companion for Android, in English and Filipino. Follow the Rosary one bead at a time, pray with family, or return to a saved place in a booklet. Prayerbook Studio lets you prepare collections on Windows and send them to a phone by file or paired local Wi-Fi.
 
 **Family preview 0.12.1** · Android 8.0+ · [English screens](checks/03_verify/screens/v121-en.png) · [Filipino screens](checks/03_verify/screens/v121-fil.png) · [Verification](checks/03_verify/check.md)
+
+[![Prayerbook’s guided Rosary against the chapel at dawn](site/public/preview.jpg)](https://alwinpamintuan.github.io/prayerbook/)
+
+Public downloads for Android and Windows are planned for **1.0**. You can [explore both apps](https://alwinpamintuan.github.io/prayerbook/#tour) in your browser today.
 
 ## Try it in airplane mode
 
@@ -22,6 +28,7 @@ The bundled prayers work without an account. YouTube bookmarks need a connection
 | [Studio](studio/README.md) | Windows editor, export and local delivery |
 | [Design](design/system.md) | Shared visual language and accessible reading controls |
 | [Narration](narration/CONTEXT.md) | Reviewed audio inputs and synchronization checks |
+| [Website](site/CONTEXT.md) | Bilingual Astro showcase, interactive demo, browser tests and GitHub Pages |
 
 ## Build on Windows
 
@@ -63,7 +70,7 @@ if ((& $adb -s $serial emu avd name | Select-Object -First 1) -ne 'PrayerbookTes
 
 On an unlocked, disposable English fixture with normal text size, run `python -I _tools/rosary-smoke.py --serial $serial`. Start with fresh debug data or the **Pray along** / **I’ll respond**, first mystery, bead-five bookmark left by the check. It changes test progress, checks pause and restart, and saves captures under `.work/rosary-smoke/`. See [device and release checks](checks/03_verify/CONTEXT.md) for manual coverage.
 
-The [roadmap](GOAL.md) tracks the remaining family review and public release work. No public release, account service or automatic upload is configured.
+The [roadmap](GOAL.md) tracks the remaining family review and public release work. Website deployments run separately from application signing and distribution.
 
 ## Review packages
 

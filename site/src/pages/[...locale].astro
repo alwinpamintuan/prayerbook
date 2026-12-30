@@ -1,0 +1,199 @@
+---
+import { makeContent, ic } from '../ui.js'
+import { logo, dawn, halo, bower, garden, sunshine, wreath } from '../art.js'
+import { stageShapes, burst, switcher, demoSky, studioArt, garland } from '../motion/decoration.js'
+import '../styles/site.css'
+import '../styles/scene.css'
+import '../styles/layout.css'
+import '../styles/motion.css'
+
+export function getStaticPaths() {
+  return [{params:{locale:undefined}}, {params:{locale:'fil'}}]
+}
+
+const fil = Astro.params.locale === 'fil'
+const { t, src, nav, tour, demoText } = makeContent(Number(fil))
+const base = import.meta.env.BASE_URL
+const english = new URL(base, Astro.site)
+const filipino = new URL('fil/', english)
+const canonical = fil ? filipino : english
+const title = t('Prayerbook · Offline Catholic prayers for Android', 'Prayerbook · Mga dasal na Katoliko para sa Android')
+const description = t(
+  'Your Catholic prayer companion for Android. Pray the Rosary, follow a novena or revisit a favorite prayer offline, in English or Filipino.',
+  'Magrosaryo, magdasal ng nobena o maghanap ng pamilyar na dasal. May Filipino at Ingles ang Prayerbook sa Android, kahit offline.'
+)
+const demo = demoText(5, Number(fil), false)
+const features = tour()
+const brand = `<a class="brand" href="#top">${logo}Prayerbook</a>`
+const licenses = ['lora-OFL','manrope-OFL','Lucide']
+---
+<!doctype html>
+<html lang={fil?'fil':'en'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={english} />
+    <link rel="alternate" hreflang="fil" href={filipino} />
+    <link rel="alternate" hreflang="x-default" href={english} />
+    <link rel="icon" type="image/svg+xml" href={base+'mark.svg'} />
+    <link rel="preload" as="font" type="font/ttf" href={base+'fonts/lora.ttf'} crossorigin />
+    <link rel="preload" as="font" type="font/ttf" href={base+'fonts/manrope.ttf'} crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('preview.jpg',english)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('prayerbook-theme') === 'night') document.documentElement.dataset.theme = 'night'
+      } catch {}
+    </script>
+    <noscript>
+      <style is:inline>
+        .mode,.hamburger,.replay,.switcher,.controls,[data-go=credits],.status{display:none}
+        .list p[hidden]{display:block}
+        header nav{display:flex!important;order:3;width:100%;justify-content:center}
+        button{pointer-events:none}
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <main>
+      <section id="top">
+        <Fragment set:html={dawn()+bower()} />
+        <header>
+          <Fragment set:html={brand} />
+          <nav set:html={nav()} />
+          <div>
+            <a class="lang" href={fil?base:base+'fil/'} hreflang={fil?'en':'fil'}
+              title={t('Switch to Filipino','Switch to English')}
+              aria-label={t('English · Switch to Filipino','Filipino · Switch to English')}>
+              <Fragment set:html={ic('languages')} />{t('English','Filipino')}
+            </a>
+            <button class="tool mode" data-go="mode" aria-label={t('Dark mode','Madilim')} set:html={sunshine()} />
+            <button class="tool hamburger" data-go="menu" aria-label="Menu" set:html={ic('menu')} />
+          </div>
+        </header>
+        <div class="cover">
+          <div class="lead">
+            <h1>{t('A quiet place','Puwang para')}<br />{t('to pray.','sa dasal.')}<Fragment set:html={garden()} /></h1>
+            <p>{description}</p>
+            <div class="actions">
+              <a class="primary" href="#demo"><Fragment set:html={ic('play')} />{t('Try the demo','Subukan ang demo')}</a>
+              <a class="second" href="#downloads">{t('Downloads','Mga download')}<Fragment set:html={ic('arrow-right')} /></a>
+            </div>
+          </div>
+          <div class="device">
+            <Fragment set:html={halo()} />
+            <div class="handset">
+              <button class="phone" data-go="zoom3" aria-label={t('Enlarge the app preview','Palakihin ang preview')}>
+                <img src={src(3)} width="824" height="1784" alt={t('Guided Rosary','Gabay sa Rosaryo')} />
+              </button>
+            </div>
+            <button class="replay" data-go="replay"><Fragment set:html={ic('play')} />{t('Play preview','Simulan')}</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tour" class="block" data-slide="0">
+        <div class="spread">
+          <div class="tourDevice">
+            <Fragment set:html={stageShapes(0)+burst(0)} />
+            <button class="phone" data-go="zoom1" aria-label={t('Enlarge Android preview','Palakihin ang larawan')+' · '+features[0][1]}>
+              <img src={src(1)} width="824" height="1784" alt={features[0][1]} loading="lazy"/>
+            </button>
+            <Fragment set:html={switcher(0,t)} />
+          </div>
+          <article>
+            <h2>{t('Inside Prayerbook','Sa loob ng Prayerbook')}</h2>
+            <p>{t('Browse 17 collections, from everyday prayers to family devotions for Undas. Here’s how the Rosary works on your phone.','Tuklasin ang 17 koleksiyon, mula sa pang-araw-araw na dasal hanggang sa mga panalangin para sa Undas. Silipin ang Rosaryo sa telepono.')}</p>
+            <div class="list">
+              {features.map(([,label,copy],i)=>(
+                <div>
+                  <button class="entry" data-go={'slide'+i} aria-pressed={String(i===0)} aria-controls={'feature-'+i}>
+                    <span class="icon" set:html={ic(['play','book-open','flower-2','leaf'][i])} />
+                    <span>{label}</span>
+                    <Fragment set:html={ic(i===0?'check':'chevron-right')} />
+                  </button>
+                  <p id={'feature-'+i} hidden={i!==0}>{copy}</p>
+                </div>
+              ))}
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="demo" class="block">
+        <Fragment set:html={demoSky()} />
+        <div class="spread">
+          <div class="model" set:html={wreath(5,t)} />
+          <article>
+            <h2>{t('Switch languages.','Magpalit ng wika.')}<br/>{t('Keep your place.','Balik sa parehong butil.')}</h2>
+            <p>{t('Try the Rosary counter from Prayerbook. Pick a bead, then change languages to see what stays in place.','Subukan ang pambilang ng Prayerbook. Pumili ng butil at palitan ang wika. Mananatili ang iyong puwesto.')}</p>
+            <div class="sample" aria-live="polite" aria-atomic="true">
+              <span>{demo.name}</span><b>{demo.count}</b>
+            </div>
+            <div class="controls">
+              <button class="jump" data-go="move"><Fragment set:html={ic('arrow-right')} />{t('Next bead','Susunod na butil')}</button>
+              <button class="primary" data-go="switch"><Fragment set:html={ic('languages')} />{demo.switchLabel}</button>
+              <button class="tool" data-go="reset" aria-label={t('Reset demo','Ulitin ang demo')} set:html={ic('rotate-ccw')} />
+            </div>
+            <div class="status" role="status"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="studio" class="block">
+        <Fragment set:html={studioArt()} />
+        <div class="spread">
+          <article>
+            <h2>Prayerbook Studio</h2>
+            <p>{t('Prepare a family prayer collection on Windows. Edit both languages together, add recordings and send the album to your phone by file or over home Wi-Fi.','Bumuo ng koleksiyon para sa pamilya sa Windows. I-edit ang dalawang wika, magdagdag ng mga rekording at ilipat ang album sa telepono gamit ang file o Wi-Fi sa bahay.')}</p>
+            <a class="second" href="#downloads">{t('Windows availability','Kailan makukuha sa Windows')}<Fragment set:html={ic('arrow-right')} /></a>
+          </article>
+          <button class="desktop" data-go="zoomstudio" aria-label={t('Enlarge Studio screenshot','Palakihin ang larawan ng Studio')}>
+            <img src={src('studio')} width="1160" height="800" alt="Prayerbook Studio" loading="lazy"/>
+            <span set:html={ic('expand')} />
+          </button>
+        </div>
+      </section>
+
+      <section id="downloads" class="block">
+        <Fragment set:html={garland()} />
+        <div class="spread">
+          <article>
+            <h2>{t('Downloads','Mga download')}</h2>
+            <p>{t('Public downloads begin with version 1.0. Prayerbook is currently in family testing.','Sa bersyon 1.0 magsisimula ang mga pampublikong download. Sinusubukan pa ng pamilya ang Prayerbook.')}</p>
+          </article>
+          <div class="releases">
+            {['Prayerbook','Prayerbook Studio'].map((name,i)=>(
+              <div>
+                <Fragment set:html={ic(i?'monitor':'smartphone')} />
+                <div><h3>{name}</h3><p>{i?'Windows':'Android 8.0+'}</p></div>
+                <b>{t('Planned for 1.0','Para sa 1.0')}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <Fragment set:html={brand} />
+      <div>
+        <a href="https://github.com/alwinpamintuan/prayerbook">GitHub</a>
+        <button data-go="credits">{t('Credits','Mga pagkilala')}</button>
+        <a href="#top">{t('Back to top','Bumalik sa itaas')} ↑</a>
+      </div>
+    </footer>
+    <dialog></dialog>
+    <template id="credits">
+      {licenses.map(name=><p><a href={base+'licenses/'+name+'.txt'}>{name}</a></p>)}
+    </template>
+    <script>
+      import '../client.js'
+    </script>
+  </body>
+</html>

@@ -1,0 +1,220 @@
+#top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --key: #092d34;
+  --soft: #f4dfab;
+  color: #071f2a;
+  background: linear-gradient(#fffaf0 0%, #fff0d1 42%, #ffcb89 75%, #f3b066);
+  --shine: #fff8db;
+  --petal: #ed7431;
+  --sky: #083d3d;
+  --toggle: #eca94d;
+}
+.land {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.land .wide {
+  width: 100%;
+  display: block;
+  height: auto;
+  transform: translateX(-12%);
+  overflow: visible;
+}
+[data-theme='night'] .land {
+  filter: none;
+}
+.model {
+  grid-column: 2;
+  justify-self: center;
+  width: 100%;
+  max-width: 462px;
+}
+[data-theme='night'] #top {
+  --key: #ffdb8e;
+  --soft: #223e47;
+  color: #fff9ec;
+  background: linear-gradient(#04121e 0%, #0a2635 42%, #1c515a 72%, #c28b55 100%);
+  --shine: #ffd180;
+  --petal: #fff8dc;
+  --sky: #ffcb66;
+  --toggle: #2b6065;
+}
+.land [fill='#cc91ac'] {
+  fill: #ecad76;
+}
+.land [fill='#9378ab'] {
+  fill: #9cafa0;
+}
+.land [fill='#716199'] {
+  fill: #668d81;
+}
+.land [fill='#564578'] {
+  fill: #39766c;
+}
+.land [fill='#494072'] {
+  fill: #255854;
+}
+.land [fill='#302955'] {
+  fill: #0c323e;
+}
+.land [stroke='#a47db0'] {
+  stroke: #41746b;
+}
+.land [fill='#302b57'] {
+  fill: #092833;
+}
+.land [fill='#796796'] {
+  fill: #5a9083;
+}
+.land [fill='#252144'] {
+  fill: #061e29;
+}
+.land [color='#65639a'] {
+  color: #458a82;
+}
+.land [color='#ba83ab'] {
+  color: #92bea1;
+}
+.land [fill='#523357'],
+.land [fill='#573356'] {
+  fill: #4d2c24;
+}
+.land [fill='#8a5a80'],
+.land [fill='#96516a'] {
+  fill: #a24d32;
+}
+.land [fill='#6d4668'] {
+  fill: #58382c;
+}
+.land [fill='#ffca83'] {
+  fill: #ffd286;
+}
+[data-theme='night'] .land [fill='#cc91ac'] {
+  fill: #4c7d7e;
+}
+[data-theme='night'] .land [fill='#9378ab'] {
+  fill: #36636c;
+}
+[data-theme='night'] .land [fill='#716199'] {
+  fill: #22505c;
+}
+[data-theme='night'] .land [fill='#564578'] {
+  fill: #193e4d;
+}
+[data-theme='night'] .land [fill='#494072'] {
+  fill: #103540;
+}
+[data-theme='night'] .land [fill='#302955'] {
+  fill: #061e2a;
+}
+[data-theme='night'] .land [stroke='#a47db0'] {
+  stroke: #23505b;
+}
+[data-theme='night'] .land [fill='#302b57'] {
+  fill: #051922;
+}
+[data-theme='night'] .land [fill='#ffca83'] {
+  fill: #e6ad5d;
+}
+[data-theme='night'] .land [fill='#252144'] {
+  fill: #040f16;
+}
+[data-theme='night'] .land .clouds {
+  opacity: 0.09;
+}
+[data-theme='night'] .land .sun {
+  color: #f5f7cf;
+}
+[data-theme='night'] .chapel [fill='#ffca7e'],
+[data-theme='night'] .chapel [fill='#6d4668'] {
+  fill: #ffed87;
+}
+.land .constellation {
+  opacity: 0;
+  pointer-events: none;
+}
+.land .sun {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+[data-theme='night'] .land .constellation {
+  opacity: 1;
+}
+.mode {
+  width: 62px;
+  border-radius: 24px;
+}
+.themeicon {
+  width: 100%;
+}
+.nighticon,
+[data-theme='night'] .dayicon,
+.moonshade {
+  opacity: 0;
+}
+[data-theme='night'] :is(.nighticon, .moonshade) {
+  opacity: 1;
+}
+[data-theme='night'] .orbit {
+  transform: translateX(30px);
+}
+.vine {
+  display: inline-block;
+  width: 1.38em;
+  margin-left: 0.18em;
+  vertical-align: -0.06em;
+  color: var(--key);
+}
+.bower {
+  pointer-events: none;
+  width: min(23vw, 390px);
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  z-index: -1;
+}
+.bower.right {
+  left: auto;
+  right: 0;
+  scale: -1 1;
+}
+.aureole {
+  width: 120%;
+  position: absolute;
+  left: 53%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  color: #f5ab49;
+  pointer-events: none;
+}
+[data-theme='night'] .aureole {
+  color: #14575b;
+}
+.garland {
+  display: block;
+  width: 228px;
+  margin: -30px auto 16px;
+}
+.jasmine,
+.sway,
+.seal,
+.disc,
+.rays,
+.wreath > svg circle,
+.wreath > svg svg {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.chime {
+  transform-origin: center;
+  transform-box: fill-box;
+  fill: var(--shine);
+}
+.wreath .jasmine {
+  animation: none;
+}

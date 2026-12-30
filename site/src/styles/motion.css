@@ -1,0 +1,236 @@
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .land .clouds {
+    animation: drift 4.7s ease-out both;
+  }
+  .birds {
+    animation: fly 4.2s ease-out both;
+  }
+  .land .stars path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: twinkle 1.7s ease-in-out 2;
+  }
+  .land .constellation,
+  .land .clouds {
+    transition: opacity 0.28s;
+  }
+  @keyframes drift {
+    from {
+      transform: translateX(-13px);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fly {
+    from {
+      transform: translate(-52px, 16px);
+      opacity: 0.2;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      transform: scale(0.94);
+      opacity: 0.7;
+    }
+    44% {
+      transform: scale(1.36);
+      opacity: 1;
+    }
+  }
+  .primary,
+  .icon,
+  .tool,
+  .pearl,
+  .desktop,
+  .phone {
+    transition:
+      transform 0.2s var(--ease),
+      border-radius 0.2s var(--ease),
+      background-color 0.18s,
+      color 0.18s;
+  }
+  .primary:active,
+  .entry:active .icon {
+    border-radius: 11px;
+    transform: scale(0.96);
+  }
+  .pearl:active {
+    transform: scale(0.9);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .primary:hover {
+      border-radius: 14px;
+      transform: translateY(-2px);
+    }
+    .tool:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    .entry:hover .icon {
+      transform: rotate(-9deg) scale(1.08);
+    }
+    .phone:hover,
+    .desktop:hover {
+      transform: translateY(-4px);
+    }
+    .pearl:hover {
+      transform: scale(1.12);
+    }
+    .replay:hover {
+      background: #174c4c;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary:hover,
+  .second:hover .ic,
+  button:active,
+  a:active,
+  .phone:hover {
+    transform: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .land .birds {
+      animation:
+        fly 4.2s ease-out both,
+        soar linear both;
+      animation-timeline: auto, view();
+      animation-range:
+        normal,
+        exit 0% exit 75%;
+    }
+    @keyframes soar {
+      from {
+        translate: 0 0;
+      }
+      to {
+        translate: 35px -14px;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .handset,
+  .aureole,
+  .birds {
+    transition:
+      transform 0.58s var(--ease),
+      translate 0.65s var(--ease),
+      color 0.35s;
+  }
+  .orbit,
+  .dayicon,
+  .nighticon,
+  .moonshade,
+  .actions .primary svg,
+  .jump,
+  .list > div,
+  .burst,
+  .seal {
+    transition:
+      transform 0.4s cubic-bezier(0.18, 1.4, 0.36, 1),
+      opacity 0.26s,
+      color 0.34s,
+      background-color 0.32s,
+      border-radius 0.3s;
+  }
+  .jasmine {
+    animation: unfold 0.85s 0.28s cubic-bezier(0.21, 1.45, 0.39, 1) backwards;
+  }
+  .vine .jasmine {
+    animation-delay: 0.5s;
+  }
+  .disc {
+    animation: unroll 1.18s var(--ease) backwards;
+  }
+  .rays {
+    animation: unroll 2.8s var(--ease) backwards;
+  }
+  @keyframes unfold {
+    from {
+      transform: rotate(-64deg) scale(0.08);
+    }
+  }
+  @keyframes unroll {
+    from {
+      transform: rotate(-38deg) scale(0.65);
+    }
+  }
+  @media (hover: hover) {
+    .actions .primary:hover svg {
+      border-radius: 9px;
+      transform: rotate(8deg);
+    }
+    .jump:hover {
+      border-radius: 12px;
+      transform: translateY(-2px);
+    }
+    .lead h1:hover .jasmine {
+      rotate: 36deg;
+    }
+    .vine .jasmine {
+      transition: rotate 0.65s var(--ease);
+    }
+    .switcher .tool:hover {
+      background: var(--tint);
+      color: #0b2430;
+      border-radius: 16px;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bower {
+      animation: sprout linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+    @keyframes sprout {
+      from {
+        translate: 0 0;
+      }
+      to {
+        translate: 0 32%;
+      }
+    }
+    .garland {
+      animation: garland linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 95%;
+    }
+    @keyframes garland {
+      from {
+        transform: scale(0.68) rotate(-6deg);
+      }
+      to {
+        transform: none;
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ Prayerbook works offline. The Android reader and Windows editor each depend on t
 | [Studio](studio/README.md) | Under `studio/src/main/kotlin/prayerbook/studio/`, Compose Desktop edits drafts, prepares files and offers local sharing. Reuse Core validation for both preview and publication. |
 | [Design](design/system.md) | Studio compiles the seal in `design/src/main/kotlin/`. Its Gradle resource task also consumes Android's `book.webp`, `ic_*.xml` and Lucide license. Check runtime icon lookups before renaming files. |
 | [Narration](narration/CONTEXT.md) | Core exports ordered guides to `.work/guides/`. The Python compiler and FFmpeg check reviewed audio and timings. Treat cue order, repeated text and IDs as compatibility constraints. |
+| [Website](site/CONTEXT.md) | Astro builds two static pages from `site/`. The browser runs a silent reader preview and a bead counter using sample content. GitHub Pages serves the result independently of Kotlin builds, user data and application releases. |
 
 ## Reader and playback
 

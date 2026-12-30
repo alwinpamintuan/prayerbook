@@ -1,5 +1,9 @@
 pass
 
+## Bloom website
+
+Compared the static build with the approved Bloom desktop and phone layouts. Chromium exercised English and Filipino at 11 widths from 320 to 1920 pixels in both themes and at seven widths with 200% text. No horizontal overflow was observed. Desktop and emulated touch tests covered theme persistence, tour screenshots, the tenth bead, switching language, silent playback and reduced motion. Verified both platform notices show 1.0 without download links. These checks cover the website only.
+
 # Family preview 0.12.1 verification
 
 [Before and after](screens/v121-en.png) · [Filipino in dark mode](screens/v121-fil.png) · [Build receipt](../02_build/check.md)

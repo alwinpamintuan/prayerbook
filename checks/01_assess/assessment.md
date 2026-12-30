@@ -1,5 +1,11 @@
 # Technical assessment — expressive Android family preview
 
+## Bloom website
+
+The approved Astro site is independent of the Gradle modules. Node 24.22.3 and npm 12.2.0 support Astro 7.5.5 (MIT) for static pages and Playwright 1.66.1 (Apache-2.0) for browser checks. The site locks dependencies separately. Scoped overrides pick patched css-select and css-what for SVGO until its declared ranges include the fixes. Check SVG optimization and npm audit when changing these pins.
+
+The public repository and site require reviewed media. The site uses sample screenshots and self-hosted fonts. Only the theme persists in browser storage. No new app API, identity, import path, database, release tag or download channel is needed.
+
 ## Release 0.12.1
 
 Slide one highlight between stationary speaker passages with the litany motion curve. Keep the standalone Rosary in the existing Compose reader. A visit owns an in-memory speaking turn. A change of pace or of view must not reset that turn or persist an intention. Keep the stable group position in ReadingProgress. Existing DataStore names remain readable, with separate English and Filipino choices on subsequent writes. Timed reading replaces the legacy silent hands-free presentation. The Chaplet and booklet session keep their existing navigation and independent positions.

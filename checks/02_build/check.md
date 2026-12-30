@@ -1,5 +1,9 @@
 pass
 
+## Bloom website
+
+A clean copy of the website built both static routes with Node 24 and npm ci. The six Playwright cases passed. npm audit reported no vulnerabilities. Windows verification passed for the unchanged app modules and the Maven audit found no matches across 331 versions.
+
 # Build receipt for 0.12.1
 
 Android version code 25. The offline verification script passed with 147 Gradle tasks (41 executed and 106 up to date), including screen tokens, both APK variants, Android test APK, guide export, lint and Studio. All 290 JVM tests passed without skips (72 core, 201 Android, 17 Studio). Lint found no errors and reported 11 debug and 7 release warnings about dependency updates, target API and available storage. Gradle and the JBR also emit deprecation and native-access notices.

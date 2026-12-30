@@ -14,6 +14,7 @@ Start at [the persistent goal](GOAL.md) for current release scope and evidence. 
 | Typography, layout, interaction or artwork | [Design](design/CONTEXT.md) |
 | Recorded speech and timing | [Narration](narration/CONTEXT.md) |
 | Windows album editing | [Studio](studio/CONTEXT.md) |
+| Astro showcase and GitHub Pages | [Website](site/CONTEXT.md) |
 | Release evidence and next test | [Verify](checks/03_verify/CONTEXT.md) |
 
 Use only the needed contracts. Keep personal exports, credentials and private audio takes out of source control. Check the selected device serial before installing test packages.
@@ -33,5 +34,5 @@ Use only the needed contracts. Keep personal exports, credentials and private au
 - Stage explicit paths. Include required source, tests, schemas, licensed assets, build tooling and concise verification notes. Keep generated packages, design galleries, capture dumps and machine-specific files local. Review any new binary or ignore exception before adding it.
 - For a release, update Android versionName and increment versionCode. Complete the assessment, build and verification checks in CONTEXT.md. Record results, limitations and upgrade evidence. Stop on failed required checks.
 - From a clean tree, create an annotated `vMAJOR.MINOR.PATCH` tag on the verified release commit matching versionName. Never move published tags. Give corrections a new patch release.
-- Before pushing, confirm the destination is the private GitHub repository `alwinpamintuan/prayerbook`. Push verified commits to the intended branch and the specific release tag together with `git push --atomic origin main refs/tags/vX.Y.Z` for releases on main. Verify remote branch and peeled tag IDs against local Git. Never force-push or mirror the workspace.
+- Before pushing, confirm the destination is the public GitHub repository `alwinpamintuan/prayerbook`. Push verified commits to the intended branch and the specific release tag together with `git push --atomic origin main refs/tags/vX.Y.Z` for releases on main. Verify remote branch and peeled tag IDs against local Git. Never force-push or mirror the workspace.
 - Report commit IDs, tags, checks and push status. If authorization or network access blocks a push, retain the local commits and report the remaining step.

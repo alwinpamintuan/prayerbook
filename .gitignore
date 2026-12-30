@@ -16,6 +16,11 @@ local.properties
 # Local design tools and generated reports. Keep curated review evidence.
 /.impeccable/
 /output/
+/site/node_modules/
+/site/.astro/
+/site/dist/
+/site/test-results/
+/site/playwright-report/
 /design/expressive/
 /design/review-*/
 /design/album-options.*
