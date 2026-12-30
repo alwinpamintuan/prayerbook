@@ -26,7 +26,7 @@ dependencies {
     runtimeOnly("org.jetbrains.compose.desktop:desktop-jvm-windows-x64:1.13.0")
     implementation("org.jetbrains.compose.material3:material3-desktop:1.13.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
-    implementation("org.bouncycastle:bcpkix-jdk18on:1.80.2")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.85")
     testImplementation(kotlin("test-junit"))
 }
 
