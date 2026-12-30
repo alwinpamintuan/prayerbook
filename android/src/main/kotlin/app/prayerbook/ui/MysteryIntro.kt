@@ -98,13 +98,21 @@ private fun MeditationPage(
             }
         }
     }) { content ->
-        IllustratedReading(content, if (item.language == Language.FIL) 158.dp else 198.dp,
+        val artHeight = when {
+            cue.decade != 1 -> 221.dp
+            item.language == Language.FIL -> 158.dp
+            else -> 201.dp
+        }
+        IllustratedReading(content, artHeight,
             header = {}, art = {
-                if (item.id == "rosary-joyful" && cue.decade == 1) {
+                when {
+                    cue.decade != 1 -> RosaryPrint(Modifier.fillMaxSize())
                     // The wider crop keeps the angel, Mary and both arches in the frame.
-                    Artwork(R.drawable.annunciation, Modifier.widthIn(max = 480.dp).fillMaxSize().clip(Space.large),
-                        alignment = BiasAlignment(0f, -.14f))
-                } else MysteryArt(item.id, cue.decade)
+                    item.id == "rosary-joyful" -> Artwork(R.drawable.annunciation,
+                        Modifier.widthIn(max = 480.dp).fillMaxSize().clip(Space.large),
+                        alignment = BiasAlignment(0f, -.2f))
+                    else -> MysteryArt(item.id, cue.decade)
+                }
             }) {
             MysteryReading(item, cue, reflection)
         }
@@ -121,7 +129,7 @@ private fun MysteryReading(item: Item, cue: Cue, reflection: MysteryReflection) 
     Text(item.language.mysteryTitle(cue.decade) + " · " + reference,
         Modifier.padding(top = if (compact) Space.row else Space.edge),
         style = Type.label, color = accent, textAlign = TextAlign.Center)
-    Text(cue.mystery ?: cue.text, Modifier.padding(top = Space.small).semantics { heading() },
+    Text(cue.mystery ?: cue.text, Modifier.padding(top = 10.dp).semantics { heading() },
         textAlign = TextAlign.Center, style = (if (compact || enlargedText) Type.compactHero else Type.hero)
             .copy(lineBreak = LineBreak.Heading))
     val script = Type.supportingPrayer

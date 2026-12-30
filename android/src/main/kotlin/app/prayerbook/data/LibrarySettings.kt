@@ -72,6 +72,27 @@ private class DevotionKeys(prefix: String) {
 
 private val rosary = DevotionKeys("rosary")
 private val chaplet = DevotionKeys("chaplet")
+private val guideMode = stringPreferencesKey("guide_mode")
+private val guideSpeed = floatPreferencesKey("guide_speed")
+private val responseSeconds = intPreferencesKey("guide_response_seconds")
+private val prayerGap = intPreferencesKey("guide_gap")
+private val mysteryGap = intPreferencesKey("guide_between")
+private val guideSound = intPreferencesKey("guide_sound")
+
+private fun Stored.guideOptions(): GuideOptions {
+    val defaults = GuideOptions()
+    // Existing hands-free users originally chose a silent timer.
+    val fallback = if (this[stringPreferencesKey("rosary_mode")] == PrayerMode.HANDS_FREE.name)
+        GuideMode.SILENT else defaults.mode
+    return GuideOptions(
+        mode = GuideMode.entries.find { it.name == this[guideMode] } ?: fallback,
+        speed = this[guideSpeed]?.takeIf { it in GuideOptions.speeds } ?: defaults.speed,
+        responseSeconds = this[responseSeconds]?.takeIf { it in GuideOptions.responseRange } ?: defaults.responseSeconds,
+        gap = this[prayerGap]?.takeIf { it in 0..2 } ?: defaults.gap,
+        between = this[mysteryGap]?.takeIf { it in 0..2 } ?: defaults.between,
+        sound = this[guideSound]?.takeIf { it in 0..2 } ?: defaults.sound,
+    )
+}
 
 internal fun Stored.decode(): Preferences {
     val defaults = Preferences()
@@ -91,6 +112,7 @@ internal fun Stored.decode(): Preferences {
         keepAwake = this[keepAwakeKey] ?: defaults.keepAwake,
         rosary = rosary.read(this, defaults.rosary),
         chaplet = chaplet.read(this, defaults.chaplet),
+        guide = guideOptions(),
         alphabeticalFavorites = this[alphabeticalFavoritesKey] ?: defaults.alphabeticalFavorites,
         dailyPins = dailyPinKeys.map { key -> this[key]?.takeIf { it.isNotBlank() } },
     )
@@ -114,6 +136,12 @@ internal fun MutablePreferences.encode(value: Preferences) {
     this[keepAwakeKey] = value.keepAwake
     rosary.write(this, value.rosary)
     chaplet.write(this, value.chaplet)
+    this[guideMode] = value.guide.mode.name
+    this[guideSpeed] = value.guide.speed
+    this[responseSeconds] = value.guide.responseSeconds
+    this[prayerGap] = value.guide.gap
+    this[mysteryGap] = value.guide.between
+    this[guideSound] = value.guide.sound
     this[alphabeticalFavoritesKey] = value.alphabeticalFavorites
     dailyPinKeys.forEachIndexed { index, key ->
         val id = value.dailyPins.getOrNull(index)

@@ -28,7 +28,8 @@ internal fun RosaryLeaf(
     val insets = if (header == null) Modifier else Modifier.navigationBarsPadding()
     BoxWithConstraints(Modifier.fillMaxSize().then(insets)) {
         val short = maxHeight < 430.dp * LocalDensity.current.fontScale
-        val whole = if (short) Modifier.verticalScroll(scroll) else Modifier
+        val top = if (short && header != null) Modifier.statusBarsPadding() else Modifier
+        val whole = if (short) top.verticalScroll(scroll) else Modifier
         Column(Modifier.fillMaxSize().then(whole), horizontalAlignment = Alignment.CenterHorizontally) {
             header?.invoke()
             key(pageKey) {

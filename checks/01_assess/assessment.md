@@ -1,5 +1,11 @@
 # Technical assessment — expressive Android family preview
 
+## Release 0.12.0
+
+Keep one DevotionPath position per prayer. The reader owns the current bead and any interruption. A foreground Media3 player can clip the packaged English Hail Mary at the recorded handoff and wait for an answer without changing the library player's history. The Filipino edition uses visible, timed text. Leave other prayers manual and never start a recording from a bookmark alone.
+
+Use the existing DataStore for the guide options. Retain legacy silent timers, edition-specific progress, private in-memory intentions and independent booklet positions. Use the existing Material 3 dynamic palette and bundled art. No network requests, new libraries, permissions, database migrations or Studio format changes. Test both editions, all reader modes, voice handoff, pause and return, and local imports on the dedicated emulator.
+
 ## Release 0.11.1
 
 Android owns this reader refinement. Preserve the persisted prayer group, booklet section and edition revision. Derive the resume destination from the active section, including the shortened Undas opening. Only an explicit restart or reopening should change a saved position. Keep participation and Focus within the open visit. Test the same Hail Mary across languages and use 200% text to check measured pagination.

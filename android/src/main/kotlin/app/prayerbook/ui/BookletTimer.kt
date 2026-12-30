@@ -77,10 +77,10 @@ internal class BookletTimers {
 @Composable
 internal fun rememberBookletTimers() = rememberSaveable(saver = BookletTimers.saver) { BookletTimers() }
 
+/** Shared by the booklet and Rosary pauses. Keep time while asleep without polling a hidden screen. */
 @Composable
-internal fun BookletTimer(minutes: Int, id: String, timers: BookletTimers) {
-    require(minutes > 0)
-    val timer = timers.clock(id, minutes)
+internal fun MeditationTimer.remainingMillis(): Long {
+    val timer = this
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var left by remember(timer) { mutableLongStateOf(timer.remaining(SystemClock.elapsedRealtime())) }
     if (timer.deadline != null && left > 0L) {
@@ -95,20 +95,37 @@ internal fun BookletTimer(minutes: Int, id: String, timers: BookletTimers) {
             }
         }
     }
+    return left
+}
+
+@Composable
+internal fun MeditationTimer.actionLabel(left: Long) = when {
+    deadline != null && left > 0L -> words("Pause", "Ihinto")
+    left == 0L -> words("Restart", "Ulitin")
+    left < duration -> words("Resume", "Ituloy")
+    else -> words("Start timer", "Simulan ang oras")
+}
+
+/** The last partial second is still part of the pause. */
+internal fun meditationClock(millis: Long) = clockText(millis + 999L).padStart(5, '0')
+
+@Composable
+internal fun meditationDescription(clock: String, ended: Boolean) =
+    if (ended) words("Time for this pause has ended", "Tapos na ang oras ng pagninilay")
+    else words("$clock remaining", "$clock ang natitira")
+
+@Composable
+internal fun BookletTimer(minutes: Int, id: String, timers: BookletTimers) {
+    require(minutes > 0)
+    val timer = timers.clock(id, minutes)
+    val left = timer.remainingMillis()
     val running = timer.deadline != null && left > 0L
-    val label = when {
-        running -> words("Pause", "Ihinto")
-        left == 0L -> words("Restart", "Ulitin")
-        left < timer.duration -> words("Resume", "Ituloy")
-        else -> words("Start timer", "Simulan ang oras")
-    }
-    val seconds = (left + 999L) / 1_000L
-    val clock = clockText(seconds * 1_000L).padStart(5, '0')
-    val ended = words("Time for this pause has ended", "Tapos na ang oras ng pagninilay")
-    val description = if (left == 0L) ended else words("$clock remaining", "$clock ang natitira")
+    val label = timer.actionLabel(left)
+    val clock = meditationClock(left)
+    val description = meditationDescription(clock, left == 0L)
     Column(Modifier.fillMaxWidth().padding(top = Space.section), horizontalAlignment = Alignment.CenterHorizontally) {
         val style = if (enlargedText) Type.banner else Type.material.displayMediumEmphasized
-        Text(if (left == 0L) ended else clock,
+        Text(if (left == 0L) description else clock,
             style = if (left == 0L) Type.strong else style.copy(fontFeatureSettings = "tnum"),
             textAlign = TextAlign.Center,
             modifier = Modifier.clearAndSetSemantics { contentDescription = description })

@@ -14,6 +14,11 @@ data class Shelf(
     val cover: File? = null, val seal: Seal = Seal.resolve(id)
 )
 
+/** Only borrow the built-in recording. An imported album may reuse the title. */
+internal fun List<Shelf>.hailMaryRecording(language: Language) =
+    firstOrNull { it.id == Collection.FAMILIAR.name }?.items
+        ?.firstOrNull { it.id == "hail-mary" && it.language == language && it.guided }
+
 private val paintings = mapOf(
     "prayerbook.everyday" to R.drawable.everyday,
     "prayerbook.marian" to R.drawable.marian,

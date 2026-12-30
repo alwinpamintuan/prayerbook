@@ -32,8 +32,7 @@ internal fun GuidedPrayerPage(
     val last = index == path.steps.lastIndex
     val chapter = item.chapter(cue, index, path.steps.size)
     val recording = remember(item, shelves, cue.id) {
-        if (cue.id == "hail-mary-lead") shelves.asSequence().flatMap { it.items }
-            .find { it.id == "hail-mary" && it.language == item.language && it.guided }
+        if (cue.id == "hail-mary-lead") shelves.hailMaryRecording(item.language)
         else null
     }
     val leaf = rememberLeaf(item, index, path.motionKey(index, DevotionPage.PRAYER))

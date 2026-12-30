@@ -14,6 +14,27 @@ import prayerbook.pack.Seal
 class CatalogTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
+    @Test fun onlyTheMatchingBuiltInHailMaryCanNarrateARosary() {
+        val catalog = Catalog(context.assets)
+        for (language in Language.entries) {
+            val originals = catalog.load(language)
+            val shelves = projectShelves(language, originals, emptyList())
+            val voice = shelves.hailMaryRecording(language)
+            assertEquals(language == Language.EN, voice != null)
+            for (rosary in originals.getValue(Collection.ROSARY)) {
+                val first = rosary.readingPages().first { it.first().decade == 1 && it.first().bead == 1 }
+                val plan = BeadPlan(app.prayerbook.data.GuideOptions(), voice, first, language)
+                if (language == Language.EN) {
+                    assertEquals("asset:///voices/en/hail-mary.m4a", plan.uri)
+                    assertEquals(11447L, plan.handoffMs)
+                } else assertNull(plan.uri)
+            }
+        }
+        for (file in listOf("chapel-air.ogg", "chapel.m4a")) {
+            context.assets.open(file).use { assertTrue(it.read() >= 0) }
+        }
+    }
+
     @Test fun aFamilyLitanyFromStudio02SurvivesTheBundledRevisionCollision() {
         val bundled = Devotions.original("prayerbook.litanies")!!
         val folder = File(context.cacheDir, "litany-" + UUID.randomUUID())

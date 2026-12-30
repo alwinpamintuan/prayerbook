@@ -42,15 +42,15 @@ private fun PrayerMode.description() = when (this) {
     PrayerMode.GUIDED -> words("Advance one bead at a time.", "Pindutin para sa bawat butil.")
     PrayerMode.CONTEMPLATIVE -> words("Follow the decade with your own beads.",
         "Sundan ang dekada gamit ang iyong rosaryo.")
-    PrayerMode.HANDS_FREE -> words("Start a silent timer for ten beads. It waits after each set.",
-        "Simulan ang tahimik na timer. Hihinto ito sa bawat sampung butil.")
+    PrayerMode.HANDS_FREE -> words("Follow ten beads at your own pace. Pause after each set.",
+        "Sundan ang sampung butil sa iyong bilis. Huminto matapos ang bawat dekada.")
 }
 
 @Composable
 internal fun DevotionBar(
     model: PrayerModel, item: Item, mode: PrayerMode, passage: List<prayerbook.core.Cue>,
     back: () -> Unit, modes: () -> Unit, options: (Boolean) -> Unit, choose: () -> Unit,
-    focus: (() -> Unit)? = null, language: @Composable () -> Unit = {},
+    focus: (() -> Unit)? = null, playback: (() -> Unit)? = null, language: @Composable () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Space.small, vertical = Space.hair),
         verticalAlignment = Alignment.CenterVertically) {
@@ -77,6 +77,8 @@ internal fun DevotionBar(
         }
         val focusLabel = words("Focus", "Tumutok")
         if (focus != null) RoundAction(R.drawable.ic_focus, focusLabel, false, action = focus)
+        if (playback != null) RoundAction(R.drawable.ic_settings_2,
+            words("Playback settings", "Mga setting ng gabay"), false, action = playback)
         ReadingOptionsButton(model, options, passage) {
             if (focus != null) {
                 ListItem(

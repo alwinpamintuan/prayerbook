@@ -1,5 +1,7 @@
 pass
 
+0.12.0 uses Android for reader state, guide settings and offline playback. The existing catalog owns cue times. Unchanged import and album revision ownership are exercised by the pack, storage and transfer suites. Verify pause and navigation separately from ordinary media playback.
+
 0.11.1 retains existing progress and edition ownership. Check a saved standalone Rosary alongside Undas on upgrade, bilingual Angelus responses, revised album and local transfer tests, and the frame profile on the same emulator.
 
 0.11.0 reuses the Android theme, local editions and playback safeguards. Verify positions across mode changes, interruptions, language changes and booklet navigation. Compare the six native screens in both languages.

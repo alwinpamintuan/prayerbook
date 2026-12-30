@@ -5,6 +5,29 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DevotionSettingsTest {
+    @Test fun guideSettingsSurviveIndependentlyOfTheFullPlayerAndSilentTimer() {
+        val selection = Preferences(
+            speed = 1.5f, music = false,
+            guide = GuideOptions(GuideMode.LEAD, 1.2f, 18, 2, 1, 2),
+            rosary = DevotionOptions(23, PrayerMode.HANDS_FREE, false),
+        )
+        val store = mutablePreferencesOf()
+        store.encode(selection)
+        assertEquals(selection, store.decode())
+    }
+
+    @Test fun migrationPreservesAnExistingSilentSessionAndRejectsInvalidSettings() {
+        val store = mutablePreferencesOf(
+            stringPreferencesKey("rosary_mode") to PrayerMode.HANDS_FREE.name,
+            intPreferencesKey("guide_response_seconds") to -1,
+            floatPreferencesKey("guide_speed") to Float.NaN,
+            intPreferencesKey("guide_sound") to 10,
+            intPreferencesKey("guide_between") to -1,
+            intPreferencesKey("guide_gap") to 7,
+        )
+        assertEquals(GuideOptions(mode = GuideMode.SILENT), store.decode().guide)
+    }
+
     @Test fun legacyAndUnknownValuesUsePerDevotionDefaults() {
         val store = mutablePreferencesOf()
         assertEquals(Preferences(), store.decode())

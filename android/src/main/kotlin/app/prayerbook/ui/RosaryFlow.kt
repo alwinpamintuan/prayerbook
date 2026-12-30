@@ -10,11 +10,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.prayerbook.R
+import app.prayerbook.data.PrayerMode
 import app.prayerbook.design.*
 import app.prayerbook.model.*
 import prayerbook.core.Mystery
 
 private enum class RosaryStage { BEFORE, READ, AMEN }
+
+/** Count whole prayers, not individual guide and response cues. */
+internal fun Item.physicalRosaryStart(): Int? = readingPages()
+    .indexOfFirst { page -> page.firstOrNull()?.decade == 1 }
+    .takeIf { it >= 0 }
 
 @Composable
 internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>, shelves: List<Shelf>) {
@@ -25,7 +31,16 @@ internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>
     }
     var sets by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf<Item?>(null) }
-    var quiet by remember { mutableStateOf(false) }
+    fun begin(mode: PrayerMode) {
+        if (stage != RosaryStage.BEFORE || model.stack.lastOrNull() !== visit) return
+        val prefs = model.settings.value
+        if (prefs.rosary.mode != mode) model.update(prefs.copy(rosary = prefs.rosary.copy(mode = mode)))
+        if (mode == PrayerMode.CONTEMPLATIVE) {
+            // The physical shortcut starts with the first decade, leaving the opening prayers in the index.
+            item.physicalRosaryStart()?.let { model.reading.mark(item, it) }
+        }
+        stage = RosaryStage.READ
+    }
     fun choose(other: Item) {
         sets = false
         if (model.stack.lastOrNull() !== visit || other.id == item.id) return
@@ -36,20 +51,14 @@ internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>
         model.reading.mark(item, item.readingPages().lastIndex)
         stage = RosaryStage.READ
     }
-    if (quiet) {
-        BackHandler { quiet = false }
-        PrayerSilence { quiet = false }
-        return
-    }
     MotionContent(stage, Modifier.fillMaxSize(), transitionSpec = { transportChange() },
         label = "Rosary visit") { shown ->
         when (shown) {
             RosaryStage.BEFORE -> BeforePrayer(model, item, visit.intention, { visit.intention = it },
-                onMysteries = { sets = true }, onBegin = { stage = RosaryStage.READ },
-                onPause = { quiet = true }, onBack = model::back)
+                onMysteries = { sets = true }, onBegin = ::begin, onBack = model::back)
             RosaryStage.READ -> DevotionReader(actions, item, stars, shelves,
                 active = stage == shown, onFinish = { stage = RosaryStage.AMEN })
-            RosaryStage.AMEN -> AmenFlow(item.subtitle, visit.intention, ::returnToClosing, model::back)
+            RosaryStage.AMEN -> AmenFlow(item.subtitle, visit.intention, ::returnToClosing, model::back, model)
         }
     }
     if (sets) OptionsSheet(onDismissRequest = { sets = false }) {
@@ -111,10 +120,12 @@ internal fun SavedRosaryChoice(item: Item, reading: ReadingProgress, dismiss: ()
 }
 
 @Composable
-internal fun AmenFlow(title: String, intention: Intention?, onReopen: () -> Unit, onDone: () -> Unit) {
-    var quiet by remember { mutableStateOf(false) }
+internal fun AmenFlow(
+    title: String, intention: Intention?, onReopen: () -> Unit, onDone: () -> Unit, model: PrayerModel? = null,
+) {
+    var quiet by rememberSaveable { mutableStateOf(false) }
     BackHandler { if (quiet) quiet = false else onDone() }
-    if (quiet) PrayerSilence { quiet = false }
+    if (quiet) PrayerSilence(model, title) { quiet = false }
     else PrayerAmen(title, intention, onPause = { quiet = true }, onReopen = onReopen, onDone = onDone)
 }
 

@@ -48,6 +48,7 @@ data class Preferences(
     val groupReading: Boolean = true,
     val rosary: DevotionOptions = DevotionOptions(seconds = 20),
     val chaplet: DevotionOptions = DevotionOptions(seconds = 8),
+    val guide: GuideOptions = GuideOptions(),
 )
 
 data class PersonalItem(
