@@ -21,6 +21,43 @@ internal sealed interface SearchResult {
     }
 }
 
+// Common family search terms that differ from the booklet title in both languages.
+private val prayerAliases = mapOf(
+    "all souls" to "Undas",
+    "all souls day" to "Undas",
+    "araw ng mga patay" to "Undas",
+    "lamay" to "Sa Burol",
+    "vigil" to "At a Wake",
+    "ofw" to "Working Abroad",
+    "board exam" to "Before an Exam",
+    "opera" to "Before Surgery",
+    "bagyo" to "Typhoon",
+    "santo nino" to "Santo Niño"
+)
+
+/** Put a prayer by name ahead of every longer devotion that recites it. Keep shelf order within each rank. */
+internal fun searchPrayers(items: List<Item>, query: String): List<Item> {
+    val term = query.trim()
+    if (term.isEmpty()) return items.distinctBy { it.favoriteKey }
+    val alias = prayerAliases[term.lowercase()]
+    return items.mapNotNull { item ->
+        val priority = when {
+            item.title.equals(term, ignoreCase = true) -> 0
+            alias != null && (item.title.contains(alias, true) || item.alternateTitle.contains(alias, true)) -> 1
+            item.title.startsWith(term, ignoreCase = true) -> 1
+            item.title.contains(term, ignoreCase = true) -> 2
+            item.alternateTitle.contains(term, ignoreCase = true) -> 3
+            item.subtitle.contains(term, ignoreCase = true) -> 4
+            item.guide?.occasions?.any {
+                it.en.contains(term, ignoreCase = true) || it.fil.contains(term, ignoreCase = true)
+            } == true -> 5
+            item.cues.any { it.text.contains(term, ignoreCase = true) } -> 6
+            else -> return@mapNotNull null
+        }
+        priority to item
+    }.sortedBy { it.first }.map { it.second }.distinctBy { it.favoriteKey }
+}
+
 private val dayQuery = Regex("""\b(day|araw|station|estasyon)\s*(\d+)\b""", RegexOption.IGNORE_CASE)
 private val punctuation = Regex("""[^\p{L}\p{N}]+""")
 private fun String.searchTerm() = lowercase().replace(punctuation, " ").trim()
