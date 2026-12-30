@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="54" android:translateY="54" android:scaleX="1.43" android:scaleY="1.43">
+        <path android:fillColor="#CCBBFF" android:pathData="M-1.45,-8H1.45L1.15,-3.6 5.4,-3.9V-0.7L1.15,-1 1.45,8H-1.45L-1.15,-1 -5.4,-0.7V-3.9L-1.15,-3.6Z" />
+        <group android:rotation="0">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="30">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="60">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="90">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="120">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="150">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="180">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="210">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="240">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="270">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="300">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+        <group android:rotation="330">
+            <path android:fillColor="#CCBBFF" android:pathData="M-1,-9Q-6,-22 0,-21Q6,-22 1,-9Z" />
+        </group>
+    </group>
+</vector>

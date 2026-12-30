@@ -1,0 +1,13 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:9.5.3")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+        classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.4.21")
+        classpath("org.jetbrains.kotlin:kotlin-serialization:2.4.21")
+        classpath("com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.12")
+    }
+}

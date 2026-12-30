@@ -1,0 +1,26 @@
+# Technical assessment — expressive Android family preview
+
+## Release 0.10.1
+
+Keep the calendar suggestion, saved prayer and manually completed days independent. Android derives all three from the selected date, available edition, revision-checked places and completion keys. Previewing an intention must leave both progress stores intact. A selected date supplies context for Undas without changing the booklet default. Use the installed translations and hide unavailable actions after a Studio update. Keep existing prayer IDs and database formats, the local import path and the existing dependencies. Verify fresh and returning profiles, 0.10 upgrades, multilingual navigation and large type against the six native screens.
+
+## Ownership and data
+
+| Layer | Identity and state | Critical invariant |
+| --- | --- | --- |
+| Kotlin core | Language, mystery, local date, seasonal preference, prayer ID, cue ID and occurrence index | Repeated words can share speech. The third and seventh Hail Mary have distinct occurrences. |
+| Narration | One local audio track and N+1 millisecond boundaries per language and guide | Align playback from the current media time. Never move a bead on a wall timer. |
+| Android | Room rows for favorites, personal imports and playback checkpoint. DataStore for pace, language, schedule and music. Local files for copied media and packs. | Restoring must resolve the saved edition. Imported content must survive an update to a Studio album. |
+| Media3 | A media session service holds narration or video. The music player follows the primary player's play state. | Screen lock, pause, seek and speed changes must leave audio and visible guidance coherent. |
+| Studio | Shared Kotlin serialization plus files in a versioned archive. A publisher-qualified ID and revision locate immutable content. | Stage and validate a whole pack before publishing it. Keep old revisions for active sessions. |
+| Transport | A user-selected file or locally paired Studio. A YouTube item contains only an external URL. | Playback must never require the network. Sending an album does not send personal listening history. |
+
+## Constraints and evidence
+
+Use direct dependency injection and a single Android activity. Share domain code and format validation through a small Kotlin JVM library. Keep Android resources and system services out of the core. Pin Gradle dependencies, export Room schemas, and use standard Android file pickers. All narration is produced before install. Prefer reviewed recordings over device-dependent live speech for hands-free sessions.
+
+Check the single English Hail Mary recording against its actual cue count. All other prayers use manual reading. Exercise date boundaries, corrupt files, duplicate deliveries, background playback, and an interrupted update. Compare English and Filipino at normal and large text sizes. The emulator can demonstrate flows and media position. A real listener must assess pronunciation, pacing and prayer wording. Test pairing on a home network and the final signing path before relying on this as a permanent installation.
+
+## Evidence sources
+
+[Media sessions](https://developer.android.com/media/media3/session/background-playback) · [Android app updates](https://developer.android.com/google/play/app-updates) · [Storage access framework](https://developer.android.com/training/data-storage/shared/documents-files) · [Android local network](https://developer.android.com/privacy-and-security/local-network-permission).

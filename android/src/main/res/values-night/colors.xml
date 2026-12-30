@@ -1,0 +1,5 @@
+<resources>
+    <color name="paper">#0C0C0F</color>
+    <color name="accent">#CCBBFF</color>
+    <bool name="light_status">false</bool>
+</resources>
