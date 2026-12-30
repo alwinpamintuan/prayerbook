@@ -259,11 +259,44 @@ class StudioTest {
         assertEquals(2, library.catalog().single().album.version)
     }
 
+    private fun cueText(cues: List<Cue>) = cues.joinToString("\n") { cue ->
+        listOf(
+            (cue.startMs / 1000.0).toString(),
+            ((cue.endMs ?: cue.startMs) / 1000.0).toString(),
+            cue.text.replace('\n', ' ').replace('\t', ' '),
+            cue.speaker, cue.bead?.toString().orEmpty()
+        ).joinToString("\t")
+    }
+
     @Test fun labelRoundTrip() {
         val values = listOf(Cue(50, "First line", 1250, "Lead", 2), Cue(1300, "Response"))
         assertEquals(values, parseCues(cueText(values)))
         assertEquals(Cue(1200, "Una", 2200), parseCues("1.200000\t2.200000\tUna").single())
         assertFails { parseCues("1\t0\tBad") }
+    }
+
+    @Test fun timingEditorPreservesPointLabelsAndEmbeddedSeparators() {
+        val cues = listOf(Cue(1, "Una\nIkalawa\tIkatlo", speaker = "Lead\t1"),
+            Cue(86_399_999, "x".repeat(4096), 86_400_000, "s".repeat(64), 999))
+        val rows = cues.map { it.toRow() }
+        assertEquals("", rows.first().end)
+        assertEquals(cues, rows.toCues("Filipino"))
+        assertTrue(emptyList<LabelRow>().toCues("English").isEmpty())
+    }
+
+    @Test fun timingEditorEnforcesPublicationLimitsBeforeSaving() {
+        val row = LabelRow("0", "1", phrase = "Prayer")
+        for (bad in listOf(row.copy(start = "86400", end = ""), row.copy(end = "86400.001"),
+            row.copy(phrase = "x".repeat(4097)), row.copy(speaker = "s".repeat(65)),
+            row.copy(bead = "1000"), row.copy(phrase = "a\u0000b"))) {
+            assertFailsWith<IllegalArgumentException> { listOf(bad).toCues("English") }
+        }
+        val overlap = assertFailsWith<IllegalArgumentException> {
+            listOf(row, row.copy(start = "0.999")).toCues("English")
+        }
+        assertEquals("Check the time or bead on row 2.", overlap.message)
+        val many = List(6001) { row.copy(start = it.toString(), end = "") }
+        assertFailsWith<IllegalArgumentException> { many.toCues("English") }
     }
 
     @Test fun failedTransferRetainsThePreviousEditionAndCanRetry() {

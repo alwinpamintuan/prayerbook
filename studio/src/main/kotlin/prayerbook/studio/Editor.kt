@@ -223,7 +223,7 @@ internal fun Entry.label(filipino: Boolean): String =
         update(entry.copy(youtube = it.trim().ifEmpty { null }))
     }
     Note(words("Give each YouTube link its own item with a title. The video opens in YouTube and stays online.", "Ihiwalay ang bawat link sa YouTube at bigyan ito ng pamagat. Kailangan ng internet para mapanood ang video sa YouTube."))
-    if (showCues) CueDialog(s, cues, { showCues = false }) {
+    if (showCues) CueDialog(s, lang, cues, { showCues = false }) {
         update(if (filipino) entry.copy(cuesFil = it) else entry.copy(cuesEn = it))
         showCues = false
     }

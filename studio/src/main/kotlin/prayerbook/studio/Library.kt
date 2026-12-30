@@ -6,6 +6,7 @@ import prayerbook.pack.Cue
 import prayerbook.pack.Entry
 import prayerbook.pack.Packs
 import prayerbook.pack.checkContent
+import prayerbook.pack.checkCueSequence
 import prayerbook.pack.creditKeys
 import java.io.File
 import java.io.OutputStream
@@ -131,35 +132,45 @@ internal fun writeAtomic(target: File, replace: Boolean = false, write: (OutputS
     }
 }
 
+internal data class LabelRow(
+    val start: String, val end: String = "", val speaker: String = "",
+    val bead: String = "", val phrase: String = ""
+)
+
+internal fun Cue.toRow() = LabelRow(
+    (startMs / 1000.0).toString(), endMs?.let { (it / 1000.0).toString() }.orEmpty(),
+    speaker, bead?.toString().orEmpty(), text
+)
+
+// Keep editor fields separate. Valid published phrases can contain tabs and line breaks.
+internal fun List<LabelRow>.toCues(language: String): List<Cue> {
+    val cues = mapIndexed { index, row ->
+        parseCue(index, listOf(row.start, row.end.ifBlank { row.start }, row.phrase, row.speaker, row.bead))
+    }
+    checkCueSequence(cues, language) { "Check the time or bead on row $it." }
+    return cues
+}
+
 /** Accept Audacity labels (seconds, seconds, phrase), plus optional speaker and bead columns. */
 internal fun parseCues(source: String): List<Cue> = source.removePrefix("\uFEFF").lineSequence()
     .filter { it.isNotBlank() }
-    .mapIndexed { index, line ->
-        try {
-            val fields = line.split('\t')
-            require(fields.size in 3..5)
-            val start = secondsToMillis(fields[0].trim())
-            val end = secondsToMillis(fields[1].trim())
-            require(start >= 0 && end >= start && fields[2].isNotBlank())
-            Cue(start, fields[2], end.takeIf { it > start }, fields.getOrNull(3).orEmpty(),
-                fields.getOrNull(4)?.takeIf { it.isNotBlank() }?.toInt())
-        } catch (_: IllegalArgumentException) {
-            throw IllegalArgumentException("Check cue row " + (index + 1) +
-                ". Use tab-separated start, end and phrase. Speaker and bead are optional.")
-        }
-    }.toList()
+    .mapIndexed { index, line -> parseCue(index, line.split('\t')) }
+    .toList()
+
+private fun parseCue(index: Int, fields: List<String>): Cue = try {
+    require(fields.size in 3..5)
+    val start = secondsToMillis(fields[0].trim())
+    val end = secondsToMillis(fields[1].trim())
+    require(start >= 0 && end >= start && fields[2].isNotBlank())
+    Cue(start, fields[2], end.takeIf { it > start }, fields.getOrNull(3).orEmpty(),
+        fields.getOrNull(4)?.takeIf { it.isNotBlank() }?.toInt())
+} catch (_: IllegalArgumentException) {
+    throw IllegalArgumentException("Check cue row " + (index + 1) +
+        ". Use tab-separated start, end and phrase. Speaker and bead are optional.")
+}
 
 private val secondsPattern = Regex("""[0-9]{1,5}(?:\.[0-9]{1,9})?""")
 private fun secondsToMillis(text: String): Long {
     require(secondsPattern.matches(text))
     return text.toBigDecimal().movePointRight(3).toLong()
-}
-
-internal fun cueText(cues: List<Cue>) = cues.joinToString("\n") { cue ->
-    listOf(
-        (cue.startMs / 1000.0).toString(),
-        ((cue.endMs ?: cue.startMs) / 1000.0).toString(),
-        cue.text.replace('\n', ' ').replace('\t', ' '),
-        cue.speaker, cue.bead?.toString().orEmpty()
-    ).joinToString("\t")
 }

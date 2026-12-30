@@ -18,20 +18,8 @@ import prayerbook.pack.Cue
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
-private data class LabelRow(
-    val start: String, val end: String = "", val speaker: String = "",
-    val bead: String = "", val phrase: String = ""
-) {
-    fun serialize() = listOf(start, end.ifBlank { start }, phrase, speaker, bead).joinToString("\t")
-}
-
-private fun Cue.toRow() = LabelRow(
-    (startMs / 1000.0).toString(), endMs?.let { (it / 1000.0).toString() }.orEmpty(),
-    speaker, bead?.toString().orEmpty(), text
-)
-
 @Composable internal fun CueDialog(
-    studio: StudioState, initial: List<Cue>, dismiss: () -> Unit, save: (List<Cue>) -> Unit
+    studio: StudioState, language: String, initial: List<Cue>, dismiss: () -> Unit, save: (List<Cue>) -> Unit
 ) {
     val rows = remember { initial.map { it.toRow() }.toMutableStateList() }
     val list = rememberLazyListState()
@@ -74,17 +62,7 @@ private fun Cue.toRow() = LabelRow(
                 Spacer(Modifier.weight(1f))
                 TextButton(onClick = dismiss) { Text(studio.words("Cancel", "Kanselahin")) }
                 Action(studio.words("Save cues", "I-save"), "check", primary = true) {
-                    studio.attempt {
-                        val result = parseCues(rows.joinToString("\n") { it.serialize() })
-                        var next = 0L
-                        result.forEachIndexed { i, cue ->
-                            require(cue.startMs >= next && (cue.bead == null || cue.bead in 0..999)) {
-                                "Check the time or bead on row " + (i + 1) + "."
-                            }
-                            next = cue.endMs ?: cue.startMs + 1
-                        }
-                        save(result)
-                    }
+                    studio.attempt { save(rows.toCues(language)) }
                 }
             }
         }

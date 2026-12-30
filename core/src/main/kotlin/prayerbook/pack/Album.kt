@@ -112,6 +112,13 @@ fun youtubeVideoId(link: String): String? {
 private fun checkCues(cues: List<Cue>, media: String?, language: String) {
     if (cues.isEmpty()) return
     require(media != null) { "Attach a $language recording before adding its cues." }
+    checkCueSequence(cues, language) { row ->
+        "Check $language cue $row. Use increasing times, non-overlapping ranges and a phrase."
+    }
+}
+
+/** Shared by publication and the timing editor. Row numbers start at one. */
+fun checkCueSequence(cues: List<Cue>, language: String, rowError: (Int) -> String) {
     require(cues.size <= 6_000) { "Too many $language cues." }
     var next = 0L
     for ((index, cue) in cues.withIndex()) {
@@ -119,9 +126,7 @@ private fun checkCues(cues: List<Cue>, media: String?, language: String) {
             (cue.endMs == null || cue.endMs in (cue.startMs + 1)..86_400_000L) &&
             (cue.bead == null || cue.bead in 0..999) &&
             cue.text.isNotBlank() && cue.text.isReadable(4096) &&
-            cue.speaker.isReadable(64)) {
-            "Check $language cue " + (index + 1) + ". Use increasing times, non-overlapping ranges and a phrase."
-        }
+            cue.speaker.isReadable(64)) { rowError(index + 1) }
         next = cue.endMs ?: (cue.startMs + 1)
     }
 }
