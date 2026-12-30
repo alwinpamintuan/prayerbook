@@ -1,5 +1,11 @@
 # Technical assessment — expressive Android family preview
 
+## Release 0.11.0
+
+Android owns the new presentations. The [design reference](../../design/system.md) uses existing Kotlin cues, twenty mystery reflections and the full Undas order. Keep eight Angelus bookmark positions by pairing the closing invitation and prayer on one page.
+
+A live reader visit owns its optional intention. A booklet session owns its mode and temporary Rosary return point. Use the existing reading store and booklet store independently. Undas omits both signs of the cross, so derive positions from the actual section. Reuse the foreground timer, interruption handling and bead correction. No additional runtime dependency, service or migration.
+
 ## Release 0.10.1
 
 Keep the calendar suggestion, saved prayer and manually completed days independent. Android derives all three from the selected date, available edition, revision-checked places and completion keys. Previewing an intention must leave both progress stores intact. A selected date supplies context for Undas without changing the booklet default. Use the installed translations and hide unavailable actions after a Studio update. Keep existing prayer IDs and database formats, the local import path and the existing dependencies. Verify fresh and returning profiles, 0.10 upgrades, multilingual navigation and large type against the six native screens.

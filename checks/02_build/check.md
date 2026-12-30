@@ -1,5 +1,11 @@
 pass
 
+# Build receipt for 0.11.0
+
+Android version code 22. Offline Gradle completed the design token check, guide export, app and instrumentation assembly, lint and Studio distribution. All 257 JVM tests passed with no skips (72 core, 172 Android, 13 Studio). Android lint reports zero errors and the two existing warnings for the target API and recording import space. Gradle still reports deprecated features.
+
+Studio launcher and packaging checks passed. The existing Hail Mary sample has two verified cues in 19,338 ms. The debug APK is 27,291,605 bytes. Build Tools verified its v2 signature. The packaged and installed APK shared SHA-256 `1543a97e085881142646fab2ef3c878c1e023763c6e6657889d41088fd834512`. [Device verification](../03_verify/check.md)
+
 # Build receipt for 0.10.1
 
 Version code 21. Offline Gradle passed guide export, the design token gate, Android app and instrumentation assembly, lint, Studio distribution and 254 JVM tests. Reports show 72 core, 169 Android and 13 Studio tests with no failures, errors or skips. Lint has no errors and retains the target API and recording storage warnings. Gradle still reports deprecated features.

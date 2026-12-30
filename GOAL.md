@@ -2,6 +2,12 @@
 
 Build an offline English and Filipino prayer companion for Android. Start with family use and keep the same application ready for a future public release.
 
+## Family preview 0.11.0
+
+- Bring the [six approved moments](design/system.md) into the bilingual offline Android reader with Material 3 device colors. Start with an optional intention, meditate on a mystery, count beads in Focus, pray the Angelus together, use the Rosary inside Undas and close with a quiet Amen.
+- Keep intentions in memory and preserve independent reading and booklet places. [Native screens and verification](checks/03_verify/check.md).
+- Next family check on the intended phone. Try a decade with physical beads, one in Focus and a shared Angelus without coaching. Confirm readability, timing and haptics.
+
 ## Family preview 0.10.1
 
 - Keep personal progress independent of calendar previews. Let a family explore another date, find marked days and open Undas without losing the exact prayer they paused. Compare [the two builds](checks/03_verify/check.md) in English and Filipino.

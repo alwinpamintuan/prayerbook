@@ -1,5 +1,18 @@
 # Prayerbook design language
 
+## Native Android 0.11
+
+[English screens](../checks/03_verify/screens/v11-en-spread.png) · [Filipino screens](../checks/03_verify/screens/v11-fil-spread.png)
+
+1. Offer a quiet beginning with a chapel, a single optional intention and a direct start. Keep the intention within the open visit.
+2. On each mystery, place Scripture and reflection above the decision to pause or pray. The prayer can scroll while the action stays anchored.
+3. In Focus, keep the prayer still on repeated beads. Move only the marker. Use the primary color for the response, a large target for turning and the strand for correcting the count.
+4. Keep personal, shared and response-only emphasis at the same level in the Angelus. At large type the selector collapses into one control and each turn can scroll.
+5. Use the booklet illustration and part number to orient physical-bead prayer. The ten Hail Marys share one row that can reopen the current bead.
+6. Close with the dove, thanksgiving and the chosen intention. Leave the length of the final silence up to the reader.
+
+Use the current Material scheme for interactive colors. Keep the painted colors of the chapel and cemetery illustrations across palettes. Prayer sizes follow the user's reading preference and Android font scale.
+
 ## Native Android 0.10
 
 The calendar study puts the Rosary and the most immediate return to prayer above the calendar on Today. The seasonal and feast rows share the same edge, seal footprint and surface hierarchy as the reading lists. Keep short shortcuts on colored paper. Longer titles and large type use the full-width list. Put the time-of-day routine below these shortcuts when a saved prayer takes priority.

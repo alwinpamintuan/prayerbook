@@ -24,6 +24,10 @@ local.properties
 /checks/03_verify/screens/*
 !/checks/03_verify/screens/v101-en.png
 !/checks/03_verify/screens/v101-fil.png
+!/checks/03_verify/screens/v11-en.png
+!/checks/03_verify/screens/v11-fil.png
+!/checks/03_verify/screens/v11-en-spread.png
+!/checks/03_verify/screens/v11-fil-spread.png
 .cxx/
 .externalNativeBuild/
 *.apk

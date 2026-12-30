@@ -1,5 +1,24 @@
 pass
 
+# Family preview 0.11.0 verification
+
+| Native Android captures | Six across | Three across |
+| --- | --- | --- |
+| English, light | [Board](screens/v11-en.png) | [Larger view](screens/v11-en-spread.png) |
+| Filipino, dark | [Board](screens/v11-fil.png) | [Larger view](screens/v11-fil-spread.png) |
+
+[Design reference](../../design/system.md) · [Build receipt](../02_build/check.md)
+
+Captured during 0.11 integration on the dedicated PrayerbookTest emulator, API 37, emulator-5594, 412 × 892 dp, in airplane mode. The boards use scaled device screenshots with labels outside the screens. The blue accent is the system palette. Android 12 and later can use device colors. Older Android versions retain the fallback palette.
+
+- Installed over 0.10.1. A saved Pasiyam day and a Joyful Rosary bead remained accessible. Checked fresh entry, an optional family intention, silence, the closing prayer and Amen, and reopening after completion. A new session no longer restores the previous Amen.
+- Opened the Annunciation, followed the Our Father and tapped through Hail Marys in Focus. Checked correction via the strand. Switched from Filipino to English during the Creed. Tested Personal, Together and Responses on the Angelus, including a Filipino response at 200% system type.
+- Opened part six in full Undas, reflected on the Resurrection, counted three beads, visited the litany and returned to bead three. Changed the booklet language and checked the saved place after restart. Hands-free advanced from bead three to four, then paused on opening the contents.
+- On the final build the standalone Glorious Rosary kept its Creed while the Undas Rosary held bead four. Reopening the Hail Mary row still showed bead four. The existing local Hail Mary recording continued at 1× in the background. Its highlighted cue changed from the leader to the response.
+- The final package passed 37 Android instrumentation tests plus one Studio transfer test over the local ADB tunnel. The tests include the device palette, typography, a restored Rosary inside Undas and separate booklet bookmarks.
+
+Still due on the family phone are tactile feedback, long-session comfort, home Wi-Fi pairing and devotional wording review. No new audio was recorded.
+
 # Family preview 0.10.1 verification
 
 [English comparison](screens/v101-en.png) · [Filipino comparison](screens/v101-fil.png) · [Build receipt](../02_build/check.md)
