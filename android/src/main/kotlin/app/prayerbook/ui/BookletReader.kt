@@ -29,16 +29,12 @@ internal fun BookletReader(
     val next = sections.adjacent(place, true)
     val item = remember(section, language) { section.readerItem(language) }
     val page = section.pages[index]
-    val cue = page.first()
     val litany = section.kind == BookletKind.LITANY
-    val rosary = section.kind == BookletKind.ROSARY
     val single = sections.size == 1 && section.pages.size == 1
     val turn = remember(section) { pageKeys(section.pages) }[index]
     val leaf = key(language, section.id) { rememberLeaf(item, index, turn to prefs.groupReading) }
     val title = when {
         litany -> section.title
-        rosary && cue.mystery == cue.text -> section.title
-        rosary -> cue.mystery ?: section.title
         spec.id.isCross && sections.size == 1 -> crossTitle()
         spec.id == BookletId.CEBU -> "Cebu"
         spec.id == BookletId.PASIYAM && section.subtitle.isNotEmpty() -> spec.name(language).substringBefore(" · ")
@@ -67,12 +63,10 @@ internal fun BookletReader(
             }
         } else {
             val number = sections.indexOf(section)
-            BookletPassage(section, number, leaf, turn, spec.mystery, prefs.groupReading, timers, area)
-            if (rosary && cue.bead > 0) BeadProgress(cue, item.chapter(cue, index, section.pages.size), choose)
-            else if (!single) {
+            BookletPassage(section, number, leaf, turn, prefs.groupReading, timers, area)
+            if (!single) {
                 val action = if (section.pages.size > 1) choose else contents
                 val hint = when {
-                    rosary -> words("Choose a bead", "Pumili ng butil")
                     section.pages.size > 1 -> words("Choose a response", "Pumili ng tugon")
                     else -> words("Order of prayer", "Pagkakasunod ng dasal")
                 }
@@ -85,9 +79,7 @@ internal fun BookletReader(
             next == null -> words("Finish", "Tapusin")
             next.section != section.id -> sections.first { it.id == next.section }.destination(spec.id, language)
             litany -> section.pages.nextInvocation(index, language)
-            !rosary -> words("Next response", "Susunod na tugon")
-            cue.bead > 0 && section.pages[next.page].first().bead > 0 -> words("Next bead", "Susunod na butil")
-            else -> section.pages[next.page].first().title
+            else -> words("Next response", "Susunod na tugon")
         }
         ReaderActions(label, readMoreAction(leaf.scroll, leaf.lines),
             previous = previous?.let { { move(it) } }, paired = previous != null || next != null,

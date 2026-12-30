@@ -19,7 +19,10 @@ import java.time.LocalDate
 sealed interface Page {
     enum class Tab : Page { TODAY, PRAYERS, LIBRARY }
     data class Album(val id: String, val series: Series? = null) : Page
-    data class Reader(val item: Item, val invocation: Int? = null) : Page
+    data class Reader(val item: Item, val invocation: Int? = null) : Page {
+        // Session-only. Never persist an intention to a bookmark or Activity state.
+        internal var intention by mutableStateOf<Intention?>(null)
+    }
     sealed interface CalendarRoute : Page
     // Each explicit visit owns its own selected date, scroll and filters. Back reuses the old visit.
     class Calendar(val date: LocalDate) : CalendarRoute

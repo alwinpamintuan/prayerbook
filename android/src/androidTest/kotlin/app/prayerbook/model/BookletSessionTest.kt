@@ -48,6 +48,32 @@ class BookletSessionTest {
         assertNull(store.latest(fil.copy(items = fil.items.map { it.copy(revision = it.revision + 1) })))
     }
 
+    @Test fun leavingTheRosaryRetainsItsExactBeadOnlyWithinThatVisit() {
+        val shelf = shelf(Language.EN)
+        val spec = BookletSpec(BookletId.UNDAS, UndasMode.FULL)
+        val source = shelf.sourceFor(spec)
+        val sections = spec.sections(Language.EN, source)
+        val rosary = sections.single { it.kind == BookletKind.ROSARY }
+        val litany = sections.first { it.kind == BookletKind.LITANY }
+        val bead = rosary.pages.indexOfFirst { it.first().decade == 2 && it.first().bead == 7 }
+        val store = BookletStore(storage)
+        val session = BookletSession(spec, store, source)
+        session.go(rosary, bead)
+        val bookmark = requireNotNull(store.latest(shelf))
+        val resumed = BookletSession(spec, store, source, bookmark)
+        resumed.go(litany, 1)
+        assertEquals(BookletPlace(rosary.id, bead), resumed.rosaryPlace)
+        assertEquals(BookletPlace(litany.id, 1), store.latest(shelf)?.place)
+        val fil = shelf(Language.FIL)
+        val translated = spec.sections(Language.FIL, fil.sourceFor(spec)).single { it.id == rosary.id }
+        val target = requireNotNull(resumed.rosaryPlace)
+        resumed.go(translated, target.page)
+        assertEquals(7, translated.pages[requireNotNull(resumed.place).page].first().bead)
+        resumed.finish()
+        assertNull(resumed.rosaryPlace)
+        assertNull(store.latest(shelf))
+    }
+
     @Test fun completingAnotherBookletRevealsTheEarlierPlace() {
         val shelf = shelf(Language.EN)
         val store = BookletStore(storage)

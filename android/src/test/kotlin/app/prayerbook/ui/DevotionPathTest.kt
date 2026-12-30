@@ -22,6 +22,25 @@ class DevotionPathTest {
         }
     }
 
+    @Test fun openingARepeatedPrayerPreservesEveryBeadInBothRosaryEditions() {
+        for (language in Language.entries) for (set in Mystery.entries) {
+            val full = readingGroups(Prayers.rosary(set, language).cues)
+            for (groups in listOf(full, full.drop(1).dropLast(1))) {
+                val path = DevotionPath(groups)
+                for (i in path.steps.indices) {
+                    val step = path.steps[i]
+                    if (step.decade == 0 || step.bead == 0) continue
+                    val first = path.smallBeads(i).first
+                    assertEquals(i, path.openRow(i, first))
+                    assertEquals(first - 1, path.openRow(i, first - 1))
+                    assertEquals(DevotionPage.DECADE, path.contemplativePage(i, DecadeView.ORDER))
+                    assertEquals(DevotionPage.MYSTERY, path.contemplativePage(i, DecadeView.REFLECTION))
+                    assertEquals(DevotionPage.PRAYER, path.contemplativePage(i, DecadeView.TEXT))
+                }
+            }
+        }
+    }
+
     @Test fun onlyTenSmallBeadsPerDecadeCanBeTimed() = forEachDevotion { path, rosary ->
         val steps = path.steps
         val timed = steps.indices.filter { path.page(it, HANDS_FREE) == DevotionPage.TIMED }

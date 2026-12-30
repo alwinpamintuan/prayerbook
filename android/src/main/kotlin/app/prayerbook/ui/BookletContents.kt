@@ -50,6 +50,7 @@ private fun BookletSection.stops(language: Language, hour: Boolean): List<Stop> 
 internal fun BookletContents(
     sections: List<BookletSection>, place: BookletPlace?, dismiss: () -> Unit,
     favorite: @Composable () -> Unit, context: String? = null, onOutline: (() -> Unit)? = null,
+    returnPoint: BookletPlace? = null,
     select: (BookletPlace?) -> Unit,
 ) {
     val language = LocalLanguage.current
@@ -81,6 +82,17 @@ internal fun BookletContents(
                     Spacer(Modifier.width(Space.small))
                     Text(viewBook, style = Type.action)
                 }
+            }
+        }
+        if (returnPoint != null && returnPoint.section != place?.section) {
+            val cue = sections.find { it.id == returnPoint.section }?.pages?.getOrNull(returnPoint.page)?.firstOrNull()
+            if (cue != null) TextButton(onClick = { select(returnPoint) },
+                modifier = Modifier.padding(horizontal = Space.gap)) {
+                Symbol(R.drawable.ic_bookmark, 18.dp)
+                Spacer(Modifier.width(Space.small))
+                val title = words("Resume Rosary", "Ituloy ang Rosaryo")
+                val bead = cue.bead
+                Text(if (bead > 0) title + words(" · Bead $bead", " · Butil $bead") else title, style = Type.action)
             }
         }
         val start = if (compact) current else current - 1

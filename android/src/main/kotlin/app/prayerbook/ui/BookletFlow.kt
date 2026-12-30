@@ -65,6 +65,8 @@ internal fun BookletFlow(
         }
         return
     }
+    val canTranslate = (source == null || translated != null) && (linked == null || translatedLitany != null) &&
+        (way == null || translatedWay != null) && (spec.id != BookletId.HOLY_HOUR || translated?.supportsHour == true)
     val sections = remember(spec, language, edition, litany, way) { spec.sections(language, edition, litany, way) }
     val requested = session.requestedStation
     val place = session.place ?: BookletPlace(sections.find { it.station == requested }?.id ?: sections.first().id)
@@ -137,10 +139,22 @@ internal fun BookletFlow(
                 UndasChooser(spec, session::configure, back, date, seasonal,
                     contents = { order = true }, begin = { session.go(sections.first()) })
             }
-            BookletPhase.READ -> BookletReader(model, spec, sections, section, index, day,
-                canTranslate = (source == null || translated != null) && (linked == null || translatedLitany != null) &&
-                    (way == null || translatedWay != null) &&
-                    (spec.id != BookletId.HOLY_HOUR || translated?.supportsHour == true),
+            BookletPhase.READ -> if (section.kind == BookletKind.ROSARY) {
+                val rosary = remember(section, language, spec) {
+                    section.readerItem(language).copy(id = "rosary-${spec.mystery.name.lowercase()}",
+                        cues = section.pages.flatten())
+                }
+                val previous = sections.adjacent(BookletPlace(section.id), false)
+                val after = sections.getOrNull(sections.indexOf(section) + 1)
+                val book = RosaryBook(session, section, index, sections.indexOf(section) + 1 to sections.size,
+                    canTranslate = canTranslate, previousPart = previous?.let { { move(it) } },
+                    nextLabel = after?.destination(spec.id, language),
+                    covered = order || choosingPage, contents = { order = true },
+                    move = { move(BookletPlace(section.id, it)) })
+                DevotionReader(actions, rosary, stars, shelves, book = book, active = active(),
+                    onFinish = { sections.adjacent(place, true)?.let(::move) ?: finish() })
+            } else BookletReader(model, spec, sections, section, index, day,
+                canTranslate = canTranslate,
                 favorite = save, timers = timers,
                 contents = { order = true }, choose = { choosingPage = true }, ::move, ::finish)
             BookletPhase.AMEN -> if (day != null) {
@@ -150,6 +164,8 @@ internal fun BookletFlow(
                         model.back()
                         actions.open(next)
                     })
+            } else if (spec.id == BookletId.UNDAS) {
+                AmenFlow(spec.name(language), null, { session.go(section, index) }, model::back)
             } else RitualConclusion(spec.name(language), null,
                 onAgain = { timers.clear(); session.go(sections.first()) }, onToday = model::back,
                 repeatLabel = words("Pray again", "Magdasal muli"),
@@ -163,6 +179,7 @@ internal fun BookletFlow(
             spec.name(language) + " · " + spec.mystery.title(language) else null
         BookletContents(sections, place.takeIf { reading }, dismiss = { order = false },
             favorite = { save?.invoke() }, context = context,
+            returnPoint = if (reading) session.rosaryPlace else null,
             onOutline = if (reading && session.hasOutline) ({
                 order = false
                 timers.pause(SystemClock.elapsedRealtime())

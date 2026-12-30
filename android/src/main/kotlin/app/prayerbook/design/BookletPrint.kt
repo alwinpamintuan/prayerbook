@@ -45,14 +45,14 @@ internal inline fun DrawScope.at(
     if (degrees != 0f) rotate(degrees, Offset.Zero)
 }, draw)
 
-private fun DrawScope.flower(x: Float, y: Float, factor: Float, angle: Float, color: Color) =
+internal fun DrawScope.flower(x: Float, y: Float, factor: Float, angle: Float, color: Color) =
     at(x, y, factor, angle) {
         repeat(7) { rotate(it * 360f / 7, Offset.Zero) { drawPath(petal, color) } }
         drawCircle(Color(0xFFEA9B45), 5f, Offset.Zero)
         drawCircle(Color(0xFFA65431), 2f, Offset.Zero)
     }
 
-private fun DrawScope.tree(x: Float, y: Float, factor: Float, colors: BookletInks) = at(x, y, factor) {
+internal fun DrawScope.tree(x: Float, y: Float, factor: Float, colors: BookletInks) = at(x, y, factor) {
     drawPath(cypress, colors.ink)
     drawPath(glint, colors.shadow, .62f)
 }

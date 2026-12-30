@@ -25,6 +25,7 @@ internal fun GuidedPrayerPage(
     actions: Actions, item: Item, path: DevotionPath, index: Int, shelves: List<Shelf>,
     previous: () -> Unit, next: () -> Unit, finish: () -> Unit, choose: () -> Unit,
     linkedDay: Int? = null, introduceTimer: Boolean = false,
+    previousPart: (() -> Unit)? = null, nextLabel: String? = null,
 ) {
     val cue = path.steps[index]
     val firstBeadNext = cue.decade > 0 && path.steps.getOrNull(index + 1)?.bead == 1
@@ -57,15 +58,15 @@ internal fun GuidedPrayerPage(
             }
         }
         val label = when {
-            last -> words("Finish", "Tapos")
+            last -> nextLabel ?: words("Finish", "Tapos")
             cue.bead in 1 until cue.beadCount -> words("Next bead", "Susunod na butil")
             firstBeadNext ->
                 if (item.id == "chaplet") words("First bead", "Unang butil")
                 else words("First Hail Mary", "Unang Aba Ginoong Maria")
             else -> path.destination(index, item.language) ?: words("Next", "Susunod")
         }
-        ReaderActions(label, readMoreAction(leaf.scroll, leaf.lines), previous.takeIf { index > 0 },
-            finish = last, paired = true, advance = if (last) finish else next)
+        ReaderActions(label, readMoreAction(leaf.scroll, leaf.lines), if (index > 0) previous else previousPart,
+            finish = last && nextLabel == null, paired = true, advance = if (last) finish else next)
     }
 }
 

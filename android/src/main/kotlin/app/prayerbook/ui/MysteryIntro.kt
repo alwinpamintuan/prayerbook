@@ -3,12 +3,13 @@ package app.prayerbook.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.LineBreak
@@ -22,7 +23,20 @@ import prayerbook.core.Language
 import prayerbook.core.MysteryReflection
 import prayerbook.core.mysteryReflection
 
-/** Both pages belong to the same announcement. The untimed pause never moves a bookmark. */
+/** The announcement and its optional pause share one position in the Rosary. */
+@Composable
+internal fun RosaryMeditation(
+    item: Item,
+    cue: Cue,
+    onBack: () -> Unit,
+    onBegin: () -> Unit,
+    onPause: () -> Unit,
+    headerActions: @Composable RowScope.() -> Unit,
+) {
+    MeditationPage(item, cue, onBegin, onPause, header = { Header(item.title, onBack, headerActions) })
+}
+
+/** Routines supply their own header, previous action and silence state. */
 @Composable
 internal fun MysteryIntro(
     item: Item,
@@ -32,71 +46,72 @@ internal fun MysteryIntro(
     silent: Boolean,
     setSilent: (Boolean) -> Unit,
 ) {
+    if (!silent) {
+        MeditationPage(item, cue, onBegin, { setSilent(true) }, onPrevious)
+        return
+    }
     val reflection = checkNotNull(mysteryReflection(item.id, cue.decade, item.language))
-    val scroll = key(silent) { rememberScrollState() }
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        MotionContent(silent to scroll, Modifier.weight(1f).fillMaxWidth().readingEntrance(), contentKey = { it.first },
-            transitionSpec = { transportChange() }, label = "mystery reflection") { (pause, pageScroll) ->
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val content = Modifier.verticalScroll(pageScroll).heightIn(min = maxHeight)
-                    .padding(bottom = readerTrailingInset)
-                if (pause) {
-                    IllustratedReading(content, 320.dp, header = {}, art = { MarianPortrait() }) {
-                        SilentQuestion(reflection.question)
-                    }
-                } else {
-                    val height = if (item.language == Language.FIL) 223.dp else 242.dp
-                    IllustratedReading(content, height, header = { DecadeProgress(cue.decade) },
-                        art = { MysteryArt(item.id, cue.decade) }) {
-                        MysteryReading(item, cue, reflection)
-                    }
-                }
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxSize()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().readingEntrance()) {
+            val content = Modifier.verticalScroll(scroll).heightIn(min = maxHeight).padding(bottom = readerTrailingInset)
+            IllustratedReading(content, 320.dp, header = {}, art = { MarianPortrait() }) {
+                Text(reflection.question, Modifier.widthIn(max = 364.dp).padding(top = Space.section)
+                    .semantics { heading() }, style = Type.hero.copy(lineBreak = LineBreak.Heading),
+                    textAlign = TextAlign.Center)
+                Text(words("Stay here as long as you wish.", "Manatili sa katahimikan hangga’t nais mo."),
+                    Modifier.padding(top = Space.section), style = Type.body,
+                    textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        if (!silent) {
-            TextButton(onClick = onBegin, modifier = Modifier.padding(bottom = Space.small)) {
-                Text(words("Go to the Our Father", "Dumiretso sa Ama Namin"),
-                    textAlign = TextAlign.Center, style = Type.label)
-            }
-        }
-        val label = if (silent) words("Begin the Our Father", "Simulan ang Ama Namin")
-            else words("Pause to reflect", "Magnilay muna")
-        ReaderActions(label, more = readMoreAction(scroll),
-            previous = if (silent) ({ setSilent(false) }) else onPrevious) {
-            if (silent) onBegin() else setSilent(true)
+        ReaderActions(words("Begin the Our Father", "Simulan ang Ama Namin"), readMoreAction(scroll),
+            previous = { setSilent(false) }, advance = onBegin)
+    }
+}
+
+@Composable
+private fun MeditationPage(
+    item: Item,
+    cue: Cue,
+    onBegin: () -> Unit,
+    onPause: () -> Unit,
+    onPrevious: (() -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null,
+) {
+    val reflection = checkNotNull(mysteryReflection(item.id, cue.decade, item.language))
+    RosaryLeaf(cue, words("Pray this decade", "Dasalin ang dekada"), onPrevious, onBegin,
+        header = header, options = { PauseInSilence(onPause) }) { content ->
+        IllustratedReading(content, if (item.language == Language.FIL) 158.dp else 198.dp,
+            header = {}, art = {
+                if (item.id == "rosary-joyful" && cue.decade == 1) {
+                    // The wider crop keeps the angel, Mary and both arches in the frame.
+                    Artwork(R.drawable.annunciation, Modifier.widthIn(max = 480.dp).fillMaxSize().clip(Space.large),
+                        alignment = BiasAlignment(0f, -.14f))
+                } else MysteryArt(item.id, cue.decade)
+            }) {
+            MysteryReading(item, cue, reflection)
         }
     }
 }
 
 @Composable
 private fun MysteryReading(item: Item, cue: Cue, reflection: MysteryReflection) {
-    val colors = MaterialTheme.colorScheme
-    val subject = cue.mystery ?: cue.text
-    Text(item.decadeName(cue), Modifier.padding(top = Space.edge),
-        style = Type.label, color = colors.onSurfaceVariant, textAlign = TextAlign.Center)
-    val title = if (enlargedText) Type.compactHero else Type.hero
-    Text(subject, Modifier.padding(top = Space.small).semantics { heading() },
-        textAlign = TextAlign.Center, style = title.copy(lineBreak = LineBreak.Heading))
-    Row(Modifier.padding(top = Space.gap), horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Symbol(R.drawable.ic_book_open, 18.dp, colors.primary)
-        // The last two passages are scriptural images for prayer, not accounts of the events.
-        val prefix = if (item.id == "rosary-glorious" && cue.decade >= 4)
-            words("Reflecting on", "Pagninilay sa") else words("Based on", "Hango sa")
-        Text("$prefix ${reflection.reference}", style = Type.label, color = colors.primary,
-            textAlign = TextAlign.Center)
-    }
-    Text(reflection.scene, Modifier.fillMaxWidth().padding(top = Space.edge), style = Type.prayer)
-}
-
-@Composable
-private fun SilentQuestion(question: String) {
-    val colors = MaterialTheme.colorScheme
-    Icon(painterResource(R.drawable.reader_flourish), null,
-        Modifier.padding(top = 32.dp).size(122.dp, 30.dp), tint = colors.primary)
-    Text(question, Modifier.widthIn(max = 364.dp).padding(top = Space.section).semantics { heading() },
-        style = Type.hero.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center)
-    Text(words("Stay here as long as you wish.", "Manatili sa katahimikan hangga’t nais mo."),
-        Modifier.padding(top = Space.section), style = Type.body,
-        textAlign = TextAlign.Center, color = colors.onSurfaceVariant)
+    val accent = MaterialTheme.colorScheme.primary
+    val compact = item.language == Language.FIL || shortPrayerWindow
+    // The final two Glorious mysteries reflect on images, not eyewitness accounts.
+    val reference = if (item.id == "rosary-glorious" && cue.decade >= 4)
+        words("Reflecting on", "Pagninilay sa") + " " + reflection.reference else reflection.reference
+    Text(item.language.mysteryTitle(cue.decade) + " · " + reference,
+        Modifier.padding(top = if (compact) Space.row else Space.edge),
+        style = Type.label, color = accent, textAlign = TextAlign.Center)
+    Text(cue.mystery ?: cue.text, Modifier.padding(top = Space.small).semantics { heading() },
+        textAlign = TextAlign.Center, style = (if (compact || enlargedText) Type.compactHero else Type.hero)
+            .copy(lineBreak = LineBreak.Heading))
+    val script = Type.supportingPrayer
+    val gap = if (compact) Space.gap else Space.row
+    Text(reflection.scene, Modifier.padding(top = gap), style = script, textAlign = TextAlign.Center)
+    Text(reflection.question, Modifier.padding(top = gap), color = accent, textAlign = TextAlign.Center,
+        style = Type.prayer.copy(fontStyle = Type.coverEmphasis.fontStyle, lineBreak = LineBreak.Heading))
+    Box(Modifier.padding(vertical = if (compact) Space.small else Space.gap)) { ReadingFlourish() }
+    Text(reflection.prayer, style = script.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center)
 }

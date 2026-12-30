@@ -2,6 +2,7 @@ package app.prayerbook.model
 
 import androidx.compose.runtime.*
 import app.prayerbook.data.BookletStore
+import app.prayerbook.data.PrayerMode
 import prayerbook.core.*
 
 /** The section ID, unlike a flattened page number, survives a change of language. */
@@ -64,6 +65,11 @@ internal class BookletSession(
     var phase by mutableStateOf(if (hasOutline && resume == null && requestedStation == null)
         BookletPhase.CHOOSE else BookletPhase.READ)
         private set
+    // Retain an in-session return point when visiting a different part of the same booklet.
+    private var rosaryReturn by mutableStateOf<Pair<BookletSpec, BookletPlace>?>(null)
+    val rosaryPlace get() = rosaryReturn?.takeIf { it.first == spec }?.second
+    var rosaryMode by mutableStateOf(PrayerMode.CONTEMPLATIVE)
+
     var place by mutableStateOf(resume?.place)
         private set
     var previous by mutableStateOf(if (resume == null) store.previous(initial) ?: legacy else null)
@@ -72,7 +78,10 @@ internal class BookletSession(
         private set
 
     init {
-        if (resume != null) save(resume)
+        if (resume != null) {
+            rememberRosary(resume.place)
+            save(resume)
+        }
     }
 
     /** Keep Today and Search on the same source item as the booklet. A Holy Hour
@@ -101,6 +110,7 @@ internal class BookletSession(
         if (continueReading) {
             spec = mark.spec
             place = mark.place
+            rememberRosary(mark.place)
             phase = BookletPhase.READ
             save(mark)
         }
@@ -128,10 +138,15 @@ internal class BookletSession(
         if (phase == BookletPhase.CHOOSE) spec = choice
     }
 
+    private fun rememberRosary(target: BookletPlace) {
+        if (target.section == "rosary") rosaryReturn = spec to target
+    }
+
     fun go(section: BookletSection, page: Int = 0) {
         if (page !in section.pages.indices) return
         readingSpec = null
         val target = BookletPlace(section.id, page)
+        rememberRosary(target)
         place = target
         phase = BookletPhase.READ
         save(BookletMark(spec, target, source?.revision ?: 0, section.pages.size, litany?.revision ?: 0))
@@ -139,6 +154,7 @@ internal class BookletSession(
 
     fun finish(marked: Boolean = false) {
         markedDay = marked
+        rosaryReturn = null
         phase = BookletPhase.AMEN
         save(null)
     }

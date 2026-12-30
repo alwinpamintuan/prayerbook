@@ -155,7 +155,7 @@ fun Prayerbook(model: PrayerModel, controller: MediaController?) {
                         Page.SavedMedia -> SavedMedia(actions, items, stars)
                         is Page.Occasions -> OccasionPage(actions, shelves, stars, page.selected)
                         is Page.Album -> AlbumPage(actions, shelves, page, stars)
-                        is Page.Reader -> Reader(actions, page.item, stars, shelves)
+                        is Page.Reader -> Reader(actions, page, stars, shelves)
                         Page.Player -> PlayerPage(actions, stars, prefs)
                     }
                 }
@@ -167,6 +167,11 @@ fun Prayerbook(model: PrayerModel, controller: MediaController?) {
                     // Dedications belong only to the live session, never to an Activity state bundle.
                     page is Page.Praying -> {
                         PrivateRoutinePreview()
+                        content()
+                    }
+                    page is Page.Reader && page.item.id.startsWith("rosary-") -> {
+                        if (page.intention != null) PrivateRoutinePreview()
+                        // A new visit must never restore a previous Amen, pause or focus overlay.
                         content()
                     }
                     page is Page.Booklet -> content()

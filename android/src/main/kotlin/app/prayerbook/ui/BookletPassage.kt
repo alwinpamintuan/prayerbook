@@ -22,7 +22,7 @@ private data class Passage(val section: BookletSection, val number: Int, val lea
 
 @Composable
 internal fun BookletPassage(
-    section: BookletSection, number: Int, leaf: Leaf, turn: Int, mystery: Mystery,
+    section: BookletSection, number: Int, leaf: Leaf, turn: Int,
     group: Boolean, timers: BookletTimers, modifier: Modifier,
 ) {
     MotionContent(Passage(section, number, leaf, turn), modifier.clipToBounds(),
@@ -33,23 +33,10 @@ internal fun BookletPassage(
         }, label = "booklet prayer") { (part, _, shown) ->
         BoxWithConstraints(Modifier.fillMaxSize().readerLineBounds(shown.scroll, shown.lines)) {
             val page = part.pages[shown.index]
-            val cue = page.first()
             val content = Modifier.fillMaxWidth().verticalScroll(shown.scroll).heightIn(min = maxHeight)
                 .padding(bottom = readerTrailingInset)
-            if (part.kind == BookletKind.ROSARY && cue.mystery == cue.text) {
-                IllustratedReading(content, 226.dp, header = {},
-                    art = { MysteryArt("rosary-${mystery.name.lowercase()}", cue.decade) }) {
-                    Spacer(Modifier.height(Space.section))
-                    PageCaption(LocalLanguage.current.mysteryTitle(cue.decade))
-                    Spacer(Modifier.height(Space.small))
-                    ReaderTitle(cue.text)
-                    Spacer(Modifier.height(Space.row))
-                    ReadingFlourish()
-                }
-            } else {
-                val compact = enlargedText || maxHeight < 480.dp
-                BookletText(part, page, shown.lines, group, compact, timers, content.padding(horizontal = Space.edge))
-            }
+            val compact = enlargedText || maxHeight < 480.dp
+            BookletText(part, page, shown.lines, group, compact, timers, content.padding(horizontal = Space.edge))
         }
     }
 }
@@ -61,8 +48,7 @@ private fun BookletText(
     compact: Boolean, timers: BookletTimers, modifier: Modifier,
 ) {
     val pause = section.kind == BookletKind.PAUSE
-    val rosary = section.kind == BookletKind.ROSARY
-    val title = if (rosary) page.first().title else section.title
+    val title = section.title
     val station = section.kind == BookletKind.STATION
     val motif = when {
         station -> null

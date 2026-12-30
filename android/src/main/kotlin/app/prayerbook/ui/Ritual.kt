@@ -34,15 +34,17 @@ private fun Intention.label() = when (this) {
 }
 
 @Composable
+internal fun Intention.dedication() = when (this) {
+    Intention.FAMILY -> words("For my family", "Para sa pamilya ko")
+    Intention.HEALING -> words("For someone who is sick", "Para sa may sakit")
+    Intention.DEPARTED -> words("For a departed loved one", "Para sa yumaong mahal sa buhay")
+    Intention.THANKS -> words("In thanksgiving", "Bilang pasasalamat")
+    Intention.PERSONAL -> words("For a personal intention", "Para sa sariling hangarin")
+}
+
+@Composable
 private fun Dedication(intention: Intention) {
-    val text = when (intention) {
-        Intention.FAMILY -> words("For my family", "Para sa pamilya ko")
-        Intention.HEALING -> words("For someone who is sick", "Para sa may sakit")
-        Intention.DEPARTED -> words("For a departed loved one", "Para sa yumaong mahal sa buhay")
-        Intention.THANKS -> words("In thanksgiving", "Bilang pasasalamat")
-        Intention.PERSONAL -> words("For a personal intention", "Para sa sariling hangarin")
-    }
-    Text(text, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary,
+    Text(intention.dedication(), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.primary,
         style = Type.prayer.copy(fontStyle = Type.coverEmphasis.fontStyle, lineBreak = LineBreak.Heading))
 }
 
@@ -98,15 +100,18 @@ private fun IntentionChoices(selected: Intention?, choose: (Intention) -> Unit) 
     }
 }
 
-@Composable
-private fun IntentionChoice(topic: Intention, chosen: Boolean, inline: Boolean, modifier: Modifier, select: () -> Unit) {
-    val icon = when (topic) {
+internal val Intention.icon: Int
+    get() = when (this) {
         Intention.FAMILY -> R.drawable.ic_family
         Intention.HEALING -> R.drawable.ic_healing
         Intention.DEPARTED -> R.drawable.ic_departed
         Intention.THANKS -> R.drawable.ic_thanks
         Intention.PERSONAL -> R.drawable.ic_heart
     }
+
+@Composable
+private fun IntentionChoice(topic: Intention, chosen: Boolean, inline: Boolean, modifier: Modifier, select: () -> Unit) {
+    val icon = topic.icon
     val colors = MaterialTheme.colorScheme
     val radius by animateDpAsState(if (chosen) 38.dp else 22.dp,
         MaterialTheme.motionScheme.fastSpatialSpec(), label = "intention shape")

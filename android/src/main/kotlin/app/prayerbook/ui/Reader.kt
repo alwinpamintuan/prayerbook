@@ -17,7 +17,12 @@ import prayerbook.core.Cue
 import java.time.LocalDate
 
 @Composable
-fun Reader(actions: Actions, item: Item, stars: Set<String>, shelves: List<Shelf>) {
+fun Reader(actions: Actions, page: Page.Reader, stars: Set<String>, shelves: List<Shelf>) {
+    val item = page.item
+    if (item.id.startsWith("rosary-")) {
+        RosaryFlow(actions, page, stars, shelves)
+        return
+    }
     if (item.guide?.privateReading == true) {
         // Even transient scroll positions and the step index stay out of Activity saved state.
         CompositionLocalProvider(LocalSaveableStateRegistry provides null) {
@@ -39,6 +44,11 @@ private fun ReadingFlow(actions: Actions, item: Item, stars: Set<String>, shelve
         transitionSpec = { transportChange() }, label = "prayer completion"
     ) { end ->
         when {
+            end != null && book?.style == BookStyle.ANGELUS -> AmenFlow(
+                end.item.title, null, onBack = {
+                    model.reading.mark(item, book.pages.lastIndex)
+                    ending = null
+                }, onDone = model::back)
             end != null -> ReaderCompletion(actions, end.item, shelves,
                 onUndo = if (end.markedDay) ({ ending = null }) else null,
                 repeatPrayer = {

@@ -42,6 +42,7 @@ private fun PrayerMode.description() = when (this) {
 internal fun DevotionBar(
     model: PrayerModel, item: Item, mode: PrayerMode, passage: List<prayerbook.core.Cue>,
     back: () -> Unit, modes: () -> Unit, options: (Boolean) -> Unit, choose: () -> Unit,
+    focus: (() -> Unit)? = null, language: @Composable () -> Unit = {},
 ) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = Space.small, vertical = Space.hair),
         verticalAlignment = Alignment.CenterVertically) {
@@ -61,7 +62,8 @@ internal fun DevotionBar(
                 }
             }
         }
-        ReadingOptionsButton(model, options, passage)
+        if (focus != null) RoundAction(R.drawable.ic_focus, words("Focus", "Tumutok"), false, action = focus)
+        ReadingOptionsButton(model, options, passage, extra = language)
         RoundAction(R.drawable.ic_list, item.navigationTitle(), false, action = choose)
     }
 }

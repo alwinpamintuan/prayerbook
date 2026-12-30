@@ -4,6 +4,7 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +52,10 @@ internal fun BookReader(
     val prefs by model.settings.collectAsStateWithLifecycle()
     val responsive = style == BookStyle.FAMILIAR && item.cues.any { it.voice == Voice.RESPONSE }
     val quiet = responsive && !prefs.groupReading
-    val leaf = rememberLeaf(item, index, index to quiet)
+    val role = if (style == BookStyle.ANGELUS) rememberSaveable(item.id) {
+        mutableStateOf(if (prefs.groupReading) AngelusRole.TOGETHER else AngelusRole.PERSONAL)
+    } else null
+    val leaf = key(role?.value) { rememberLeaf(item, index, index to quiet) }
     val recording = item.takeIf { it.guided && !privateReading }
     val spoken = spokenCue(actions, recording, book.pages[index])
     val header = when {
@@ -67,11 +71,11 @@ internal fun BookReader(
             if (!contents && !privateReading) Favorite(item, stars, model)
             ReadingOptionsButton(model, passage = book.pages[index], responsive = responsive,
                 litany = style == BookStyle.LITANY) {
-                if (litany) LitanyLanguage(model, item, index)
+                if (litany || style == BookStyle.ANGELUS) LitanyLanguage(model, item, index)
             }
             if (contents) RoundAction(R.drawable.ic_list, item.navigationTitle(), false) { choosing = true }
         }
-        ReadingPosition(item, book, index)
+        if (style == BookStyle.STATION) StationPosition(item)
         val passage = Modifier.weight(1f).fillMaxWidth().clipToBounds()
         if (style == BookStyle.LITANY) {
             LitanyMeter(item, index, book.pages.size, if (contents && part == null) ({ choosing = true }) else null)
@@ -83,7 +87,7 @@ internal fun BookReader(
                 if (style == BookStyle.EXAMINATION) transportChange() else pageTurn(forward)
             }, label = "prayer text"
         ) { frame ->
-            BookPage(frame, model.prayed, quiet, spoken) {
+            BookPage(frame, model.prayed, quiet, spoken, role?.value) {
                 val day = frame.item.part
                 if (day != null && day.key in model.prayed && model.stack.lastOrNull() == Page.Reader(frame.item))
                     history.toggle(day)
@@ -91,6 +95,7 @@ internal fun BookReader(
         }
         if (privateReading) PrivateProgress(index, book.pages.size)
         if (!privateReading) ReaderListening(actions, recording)
+        if (role != null) AngelusSelector(role.value) { role.value = it }
         val more = readMoreAction(leaf.scroll, leaf.lines)
         if (part?.series == Series.STATIONS) {
             StationControls(actions, item, series, more, onFinish = { session.finish(finish) })
@@ -116,11 +121,12 @@ internal fun BookReader(
 
 @Composable
 private fun BookPage(
-    frame: BookFrame, prayed: Set<String>, quiet: Boolean, spoken: Int, undo: () -> Unit,
+    frame: BookFrame, prayed: Set<String>, quiet: Boolean, spoken: Int, role: AngelusRole?, undo: () -> Unit,
 ) {
     val (item, layout, leaf) = frame
     BoxWithConstraints(Modifier.fillMaxSize().readerLineBounds(leaf.scroll, leaf.lines)) {
         val compact = maxHeight < 540.dp || enlargedText
+        val contentHeight = (maxHeight - readerTrailingInset).coerceAtLeast(0.dp)
         val centered = layout.style == BookStyle.FAMILIAR || layout.style == BookStyle.EXAMINATION
         Column(Modifier.fillMaxWidth().verticalScroll(leaf.scroll).heightIn(min = maxHeight)
             .padding(horizontal = Space.edge).padding(bottom = readerTrailingInset),
@@ -131,7 +137,7 @@ private fun BookPage(
             if (layout.style != BookStyle.ANGELUS && layout.style != BookStyle.STATION) Spacer(Modifier.height(Space.gap))
             when (layout.style) {
                 BookStyle.FAMILIAR -> FamiliarPage(frame, compact, quiet, spoken)
-                BookStyle.ANGELUS -> AngelusPage(frame, compact)
+                BookStyle.ANGELUS -> AngelusPage(frame, compact, requireNotNull(role), contentHeight)
                 BookStyle.EXAMINATION -> ExaminationPage(frame, compact)
                 BookStyle.STATION -> StationPage(frame, compact)
                 BookStyle.NOVENA -> NovenaPage(frame, compact, prayed, undo)

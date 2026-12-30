@@ -32,6 +32,17 @@ internal fun Language.angelusChapter(chapter: Int) = when (chapter) {
     else -> pick("Closing prayer", "Pangwakas na dasal")
 }
 
+/** The closing invitation lives in the cue title. Show both voices on its existing
+ * page so bookmarks and the edited edition's wording stay intact. */
+internal data class AngelusTurn(val text: String, val response: Boolean)
+
+internal fun BookLayout.angelusTurns(index: Int): List<AngelusTurn> {
+    val cues = pages[index]
+    return if (index == pages.lastIndex) {
+        listOf(AngelusTurn(cues.first().title, false), AngelusTurn(cues.single().text, true))
+    } else cues.map { AngelusTurn(it.text, it.voice == Voice.RESPONSE) }
+}
+
 internal val Series.isNovena get() = this == Series.MERCY || this == Series.JOSEPH ||
     this == Series.JUDE || isSantoNino
 

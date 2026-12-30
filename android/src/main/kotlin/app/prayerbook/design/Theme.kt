@@ -96,6 +96,9 @@ class TextStyles(private val clear: Boolean, size: PrayerSize) {
         lineHeight = 1.4.em,
     )
     val response = prayer.copy(fontWeight = FontWeight.Bold)
+    val focusPrayer = if (size == PrayerSize.STANDARD) prayer.copy(fontSize = 22.sp) else prayer
+    val focusResponse = focusPrayer.copy(fontWeight = FontWeight.Medium)
+    val amenLarge = amen.copy(fontSize = material.displayLarge.fontSize, lineHeight = material.displayLarge.lineHeight)
     // The brief Chaplet response can be read at a distance with the phone set down.
     val distancePrayer = if (prayer.fontSize.value < 27f) prayer.copy(fontSize = 27.sp, lineHeight = 40.sp) else prayer
     val distanceResponse = distancePrayer.copy(fontWeight = FontWeight.Bold)

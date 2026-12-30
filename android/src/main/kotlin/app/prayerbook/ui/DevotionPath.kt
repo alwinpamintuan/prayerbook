@@ -11,6 +11,9 @@ internal fun List<Cue>.holyGodOrdinal(index: Int): Int? =
     if (this[index].id == "holy-god-lead") index - indexOfFirst { it.id == "holy-god-lead" } + 1
     else null
 
+/** In a physical decade both the reflection and a prayer can be opened without losing the count. */
+internal enum class DecadeView { ORDER, REFLECTION, TEXT }
+
 internal enum class DevotionPage { PRAYER, MYSTERY, DECADE, TIMED, LINKED_END }
 
 /** A position always counts a whole prayer in the original edition. Changing modes
@@ -30,6 +33,19 @@ internal class DevotionPath(val groups: List<List<Cue>>) {
             mode == PrayerMode.HANDS_FREE && cue.bead in 1..10 -> DevotionPage.TIMED
             else -> DevotionPage.PRAYER
         }
+    }
+
+    fun contemplativePage(index: Int, view: DecadeView) = when (view) {
+        DecadeView.ORDER -> DevotionPage.DECADE
+        DecadeView.REFLECTION -> DevotionPage.MYSTERY
+        DecadeView.TEXT -> page(index, PrayerMode.GUIDED)
+    }
+
+    /** The single Hail Mary row represents ten distinct positions, including the saved one. */
+    fun openRow(index: Int, first: Int): Int {
+        val current = steps[index]
+        val row = steps[first]
+        return if (row.bead == 1 && current.bead > 0 && row.decade == current.decade) index else first
     }
 
     fun closingCount(index: Int) = steps.holyGodOrdinal(index)
