@@ -1,0 +1,37 @@
+name: Verify Prayerbook
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scan the checkout for secrets
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP gitleaks.zip
+          Invoke-WebRequest https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip -OutFile $zip
+          if ((Get-FileHash $zip).Hash -ne 'd29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e') {
+              throw 'Unexpected Gitleaks checksum.'
+          }
+          Expand-Archive $zip "$env:RUNNER_TEMP/gitleaks"
+          & "$env:RUNNER_TEMP/gitleaks/gitleaks.exe" dir --redact --no-banner .
+      - name: Prepare SDK and audio tooling
+        shell: pwsh
+        run: |
+          & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" 'platforms;android-37.1' 'build-tools;36.0.0'
+          if ($LASTEXITCODE) { throw 'Android SDK installation failed.' }
+          choco install ffmpeg --yes --no-progress
+      - name: Build, test and lint
+        shell: pwsh
+        run: ./_tools/verify.ps1
+      - name: Check resolved Maven dependencies
+        run: python -I _tools/audit.py
