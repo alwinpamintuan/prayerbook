@@ -1,5 +1,24 @@
 pass
 
+# Family preview 0.11.1 verification
+
+[English before and after](screens/v111-en.png) · [Filipino before and after](screens/v111-fil.png) · [Build receipt](../02_build/check.md)
+
+The six pairs compare 0.11.0 review captures with 0.11.1 integration captures on the dedicated PrayerbookTest API 37 emulator (emulator-5594). English uses the light device palette and Filipino the dark palette at 412 × 892 dp. The labels are outside the Android captures. The Undas example now has an active fourth bead.
+
+- Installed over the previous tagged APK in airplane mode. The standalone Glorious Rosary reopened at the Creed. Undas reopened separately at the Resurrection, bead four. A cold launch retained the two places. Checked both weekly and seasonal settings, previewed December 24 and returned to Today.
+- Chose Start over on the Sorrowful Mysteries. From Before prayer, previewed the saved Glorious Mysteries and continued at the Creed. Canceling a Filipino preview left the saved entry intact.
+- Opened Reflect from the fourth bead in Undas and returned to the same bead in both languages. The litany return shortcut named the mystery and bead. Repeated the reflection and Focus entry from reading options on the packaged build. Focus stayed through bead ten, Glory Be and the Fatima Prayer.
+- On the Angelus Hail Mary, English Responses became Mga tugon. At 200% type the Filipino Together version fit in two stops at 412 dp. At 360 × 780 dp an extra stop can still be needed to keep the reply intact. Verified a 360 dp Rosary with a compact mode icon, visible bead count and no split mode word.
+- Finished the Joyful Rosary with a family intention. Back from silence returned to Amen. Back from Amen left the prayer complete. Verified the explicit reopening prompt.
+- The local Hail Mary sample highlighted both voices. Android reported background playback at 0.9× and the player was returned to 1×. The final APK passed 39 instrumentation tests and one local Studio transfer and revision test over an ADB tunnel.
+
+## Performance observations
+
+Three runs per build, each with three Today → Angelus → Back trips after two warmups. Same Today content, debug builds, software-rendered emulator and Android gfxinfo. The median of the three reported p50 values remained 36 ms. The median p90 went from 113 to 121 ms. The aggregate janky frame counts went from 88/240 to 82/230. These noisy samples do not establish an overall frame-time improvement.
+
+The Android cache test verified reuse, eviction, vector fallback and a Glorious Mysteries thumbnail allocation at most 1/16 of the full painting. The activity's bundled print cache is bounded at 12 MiB. Reader clipping now reuses measured bounds while stationary. Check frame pacing, haptics, TalkBack, wording, long sessions and home Wi-Fi on real hardware with the family.
+
 # Family preview 0.11.0 verification
 
 | Native Android captures | Six across | Three across |

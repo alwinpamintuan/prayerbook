@@ -28,6 +28,8 @@ local.properties
 !/checks/03_verify/screens/v11-fil.png
 !/checks/03_verify/screens/v11-en-spread.png
 !/checks/03_verify/screens/v11-fil-spread.png
+!/checks/03_verify/screens/v111-en.png
+!/checks/03_verify/screens/v111-fil.png
 .cxx/
 .externalNativeBuild/
 *.apk

@@ -1,5 +1,11 @@
 # Technical assessment — expressive Android family preview
 
+## Release 0.11.1
+
+Android owns this reader refinement. Preserve the persisted prayer group, booklet section and edition revision. Derive the resume destination from the active section, including the shortened Undas opening. Only an explicit restart or reopening should change a saved position. Keep participation and Focus within the open visit. Test the same Hail Mary across languages and use 200% text to check measured pagination.
+
+Compare repeated Today and Angelus navigation on 0.11.0 and the upgrade, including the cost of decoding the bundled Rosary painting. Reuse bundled art within a bounded lifetime. Keep imported covers and revised Studio text edition-specific. No new dependencies, background work, storage schema, permissions or network calls.
+
 ## Release 0.11.0
 
 Android owns the new presentations. The [design reference](../../design/system.md) uses existing Kotlin cues, twenty mystery reflections and the full Undas order. Keep eight Angelus bookmark positions by pairing the closing invitation and prayer on one page.

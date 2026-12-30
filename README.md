@@ -2,12 +2,12 @@
 
 An offline Catholic prayer companion for Android, in English and Filipino. Follow the Rosary one bead at a time, pray with family, or return to a saved place in a booklet. Prayerbook Studio lets you prepare collections on Windows and send them to a phone by file or paired local Wi-Fi.
 
-**Family preview 0.11.0** · Android 8.0+ · [English screens](checks/03_verify/screens/v11-en.png) · [Filipino screens](checks/03_verify/screens/v11-fil.png) · [Verification](checks/03_verify/check.md)
+**Family preview 0.11.1** · Android 8.0+ · [English comparison](checks/03_verify/screens/v111-en.png) · [Filipino comparison](checks/03_verify/screens/v111-fil.png) · [Verification](checks/03_verify/check.md)
 
 ## Try it in airplane mode
 
 1. Open **Today** and start the Rosary. Pause on a bead, switch language with **Aa**, then return through **Continue**.
-2. On a Hail Mary within a decade, tap **Focus**. Tap the prayer to advance or the strand to correct the count. Choose **Contemplative** for physical beads or **Hands-free** for a silent timer.
+2. During a decade, open **Focus** from the toolbar or reading options. Tap the prayer to advance or the strand to correct the count. Choose **Contemplative** for physical beads or **Hands-free** for a silent timer.
 3. Open **The Angelus** and try Personal, Together and Responses. The English Hail Mary still has the synchronized narration sample.
 4. Open the calendar and choose November 2 to explore Undas. Previewing another date keeps your personal progress intact.
 

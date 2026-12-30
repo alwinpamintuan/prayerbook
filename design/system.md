@@ -1,5 +1,13 @@
 # Prayerbook design language
 
+## Reader refinements in 0.11.1
+
+[English comparison](../checks/03_verify/screens/v111-en.png) · [Filipino comparison](../checks/03_verify/screens/v111-fil.png)
+
+Use the 16 sp strong title for primary reader actions. Keep disabled navigation in place with a quieter surface. Use the existing focus prayer style for the italic meditation question. Keep five mystery markers separate from the bead count. At enlarged type, collapse repeated context and decorative artwork before taking space from the words.
+
+Keep Focus available through the entire spoken decade. Show the saved bead below the repeated prayer and the mystery on the return shortcut. Keep speaker selection across translations within a shared Angelus visit. System Back leaves Amen without restoring progress. Reopening the closing prayer is an explicit action.
+
 ## Native Android 0.11
 
 [English screens](../checks/03_verify/screens/v11-en-spread.png) · [Filipino screens](../checks/03_verify/screens/v11-fil-spread.png)

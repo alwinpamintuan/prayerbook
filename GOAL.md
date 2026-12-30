@@ -2,6 +2,10 @@
 
 Build an offline English and Filipino prayer companion for Android. Start with family use and keep the same application ready for a future public release.
 
+## Family preview 0.11.1
+
+Keep the reader’s place through reflection, a change of language and the end of a decade. Make starting over and reopening finished prayers deliberate choices. See the [Android comparisons and measurements](checks/03_verify/check.md).
+
 ## Family preview 0.11.0
 
 - Bring the [six approved moments](design/system.md) into the bilingual offline Android reader with Material 3 device colors. Start with an optional intention, meditate on a mystery, count beads in Focus, pray the Angelus together, use the Rosary inside Undas and close with a quiet Amen.
@@ -18,4 +22,4 @@ The [fourteen editable collections](core/CONTENT.md) ship on the phone. Open the
 
 ## Current state
 
-The 0.10.1 family preview refines the [Philippine calendar](core/CALENDAR.md) in the Android app. See the [assessment](checks/01_assess/assessment.md), [build results](checks/02_build/check.md) and [emulator evidence](checks/03_verify/check.md). Review the household prayers with the family and verify the calendar against the Philippine Ordo before public distribution. Check startup, text size, haptics, TalkBack and the one narrated prayer on the intended phone. Verify paired delivery over home Wi-Fi and plan a tested personal export and restore path before moving private recordings to a permanent release.
+The 0.11.1 family preview refines the bilingual prayer reader. See the [assessment](checks/01_assess/assessment.md), [build results](checks/02_build/check.md) and [emulator evidence](checks/03_verify/check.md). Review the household prayers with the family and verify the [calendar](core/CALENDAR.md) against the Philippine Ordo before public distribution. Check startup, text size, haptics, TalkBack and the one narrated prayer on the intended phone. Verify paired delivery over home Wi-Fi and plan a tested personal export and restore path before moving private recordings to a permanent release.
