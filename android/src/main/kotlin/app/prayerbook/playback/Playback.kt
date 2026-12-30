@@ -9,6 +9,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import app.prayerbook.data.Checkpoint
 import app.prayerbook.data.Library
+import app.prayerbook.data.saveCheckpoints
 import app.prayerbook.model.Item
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.Channel
@@ -33,7 +34,10 @@ class Playback(scope: CoroutineScope, library: Library) {
 
     init {
         scope.launch {
-            for (checkpoint in saves) library.saveCheckpoint(checkpoint)
+            saves.saveCheckpoints(
+                onFailure = { android.util.Log.w("Prayerbook", "Unable to save playback position") },
+                save = library::saveCheckpoint,
+            )
         }
     }
 

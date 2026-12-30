@@ -101,8 +101,14 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         if (stack.size > 1) stack.removeAt(stack.lastIndex)
     }
 
+    private fun saveChange(write: suspend () -> Unit) {
+        viewModelScope.launch {
+            if (!tryWrite(write)) message(words("Could not save this change.", "Hindi na-save ang pagbabago."))
+        }
+    }
+
     fun update(change: (Preferences) -> Preferences) {
-        viewModelScope.launch { library.updatePreferences(change) }
+        saveChange { library.updatePreferences(change) }
     }
 
     internal fun updateDevotion(chaplet: Boolean, change: (DevotionOptions) -> DevotionOptions) {
@@ -114,13 +120,13 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
 
     fun favorite(item: Item) {
         if (item.guide?.privateReading == true) return
-        viewModelScope.launch {
+        saveChange {
             if (library.toggleFavorite(item.favoriteKey)) removedFavorite.send(item.favoriteKey)
         }
     }
 
     internal fun undoFavoriteRemoval(id: String) {
-        viewModelScope.launch { library.restoreFavorite(id) }
+        saveChange { library.restoreFavorite(id) }
     }
 
     internal suspend fun englishGuide(): Item? = builtIns.getValue(Language.EN).await()[Collection.FAMILIAR]

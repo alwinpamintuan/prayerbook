@@ -12,10 +12,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import prayerbook.core.Language
 
@@ -27,9 +24,7 @@ private val Context.settings by preferencesDataStore(
 internal class LibrarySettings(private val store: DataStore<Stored>) {
     constructor(context: Context) : this(context.settings)
 
-    val values: Flow<Preferences> = store.data.catch { failure ->
-        if (failure is IOException) emit(emptyPreferences()) else throw failure
-    }.map { it.decode() }.distinctUntilChanged()
+    val values: Flow<Preferences> = store.data.map { it.decode() }.retrySettingsReads()
 
     suspend fun update(change: (Preferences) -> Preferences) {
         // The screen may still be displaying the snapshot from before another write.
