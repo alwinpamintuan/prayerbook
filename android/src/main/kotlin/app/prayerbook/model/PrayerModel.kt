@@ -13,7 +13,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.*
 import prayerbook.core.*
 import prayerbook.pack.*
-import java.io.File
 import java.time.LocalDate
 
 sealed interface Page {
@@ -60,7 +59,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
     val playback = app.playback
     val settings = library.preferences.stateIn(viewModelScope, SharingStarted.Eagerly, Preferences())
     private val installed = MutableStateFlow<List<InstalledAlbum>>(emptyList())
-    private val folder = File(app.noBackupFilesDir, "albums")
+    private val albums = AlbumStore(app)
     internal val reading = ReadingProgress(app.getSharedPreferences("manual-reading", 0))
     // Each store already orders its own places. Remember only which kind was used last.
     private val today = app.getSharedPreferences("today", 0)
@@ -141,7 +140,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
 
     /** A paired update may replace a shelf while a saved reading or recording is still open. */
     internal suspend fun edition(albumId: String, revision: Int, language: Language): List<Item> =
-        withContext(Dispatchers.IO) { readEdition(folder, albumId, revision, language) }
+        withContext(Dispatchers.IO) { readEdition(albums.folder, albumId, revision, language) }
 
     suspend fun resolve(checkpoint: Checkpoint): Item? = withContext(Dispatchers.IO) {
         val (id, language, revision) = checkpoint
@@ -152,8 +151,12 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var foregroundRefresh: Job? = null
+
     fun onForeground() {
-        viewModelScope.launch {
+        // Repeated starts must not accumulate collectors while settings storage is unavailable.
+        if (foregroundRefresh?.isActive == true) return
+        foregroundRefresh = viewModelScope.launch {
             if (!loaded) {
                 refresh()
                 loaded = true
@@ -164,7 +167,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun refresh() {
-        installed.value = withContext(Dispatchers.IO) { Packs.list(folder) }
+        installed.value = albums.list()
     }
 
     fun sync(code: String = settings.value.pairing, silent: Boolean = false) {
@@ -172,7 +175,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         syncing = true
         viewModelScope.launch {
             try {
-                val additions = withContext(Dispatchers.IO) { StudioClient(code).sync(folder) }
+                val additions = albums.sync(code)
                 if (code != settings.value.pairing) library.updatePreferences { it.copy(pairing = code.trim()) }
                 if (!silent || additions.isNotEmpty()) {
                     if (additions.isEmpty()) message(words("Studio is up to date", "Walang bagong album sa Studio"))
@@ -230,15 +233,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         "Choose a pairing file exported from Studio.",
         "Piliin ang file ng pagpapares mula sa Studio."
     )) {
-        val code = withContext(Dispatchers.IO) {
-            val bytes = ByteArray(512)
-            app.contentResolver.openInputStream(uri)!!.buffered().use { input ->
-                val count = input.read(bytes)
-                require(count in 1 until bytes.size && input.read() < 0)
-                bytes.decodeToString(0, count).trim()
-            }
-        }
-        StudioClient(code)
+        val code = albums.pairingCode(uri)
         busy = false
         sync(code)
     }
@@ -247,9 +242,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         "Select a valid Prayerbook album file.",
         "Pumili ng wastong album file ng Prayerbook."
     )) {
-        val album = withContext(Dispatchers.IO) {
-            app.contentResolver.openInputStream(uri)!!.use { Packs.inspect(it) }
-        }
+        val album = albums.inspect(uri)
         if (!acceptsEdition(album.id, album.version) ||
             installed.value.any { it.album.id == album.id && it.album.version >= album.version }) {
             message(words("This album is already up to date.", "Pinakabagong edisyon na ang album na ito."))
@@ -262,9 +255,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
     )) {
         val (uri, expected) = proposal ?: return@action
         proposal = null
-        withContext(Dispatchers.IO) {
-            app.contentResolver.openInputStream(uri)!!.use { Packs.install(it, folder, expected) }
-        }
+        albums.install(uri, expected)
         refresh()
         // An import may start on any browse tab. Open the new album directly.
         to(Page.Tab.PRAYERS)
