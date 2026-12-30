@@ -9,7 +9,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.unit.dp
 import app.prayerbook.R
 import app.prayerbook.data.*
 import app.prayerbook.design.*

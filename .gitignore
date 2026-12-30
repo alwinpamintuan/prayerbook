@@ -56,6 +56,14 @@ secrets.properties
 /exports/
 /backups/
 
+# Keep unreviewed recordings local. New packaged audio requires an explicit review.
+*.mp3
+*.m4a
+*.ogg
+!/android/src/main/assets/chapel.m4a
+!/android/src/main/assets/chapel-air.ogg
+!/android/src/main/assets/voices/en/hail-mary.m4a
+
 # Only the two reviewed narration masters belong in source control.
 /narration/takes/
 /narration/raw/
