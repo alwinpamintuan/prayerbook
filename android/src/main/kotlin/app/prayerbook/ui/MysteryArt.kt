@@ -23,13 +23,13 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.prayerbook.R
 import app.prayerbook.design.Space
 import app.prayerbook.design.illustration
+import app.prayerbook.design.printPainter
 import prayerbook.pack.Seal
 
 /** Give the words their natural height first. If even a small picture won't fit beside
@@ -90,7 +90,7 @@ internal fun MysteryArt(id: String, decade: Int) {
     val illustration = mysteryIllustration(id, decade)
     if (illustration == R.drawable.annunciation) {
         // Favor the upper half so both faces remain in view on a short, wide display.
-        Image(painterResource(R.drawable.annunciation), null, contentScale = ContentScale.Crop,
+        Image(printPainter(R.drawable.annunciation), null, contentScale = ContentScale.Crop,
             alignment = BiasAlignment(0f, -.19f),
             modifier = frame.graphicsLayer {
                 scaleX = 1.305f
@@ -107,7 +107,7 @@ internal fun MysteryArt(id: String, decade: Int) {
             R.drawable.healing, R.drawable.stations, R.drawable.litanies -> -.65f
             else -> 0f
         }
-        Image(painterResource(illustration), null, frame, contentScale = ContentScale.Crop,
+        Image(printPainter(illustration), null, frame, contentScale = ContentScale.Crop,
             alignment = BiasAlignment(0f, verticalBias))
     }
 }
@@ -117,7 +117,7 @@ internal fun MarianPortrait() {
     Box(Modifier.aspectRatio(.89f, matchHeightConstraintsFirst = true)
         .clip(RoundedCornerShape(topStartPercent = 50, topEndPercent = 50,
             bottomStartPercent = 10, bottomEndPercent = 10))) {
-        Image(painterResource(R.drawable.mary), null, Modifier.fillMaxSize(),
+        Image(printPainter(R.drawable.mary), null, Modifier.fillMaxSize(),
             alignment = BiasAlignment(0f, -.16f), contentScale = ContentScale.Crop)
         Canvas(Modifier.matchParentSize()) {
             // Scale the study's 284 × 320 portrait as one unit. The halo sits behind the veil.

@@ -52,7 +52,7 @@ fun ItemLine(actions: Actions, item: Item, stars: Set<String>, detail: String? =
     }
     val leading: (@Composable () -> Unit)? = when {
         icon != null -> null
-        rosary -> ({ Artwork(item.artwork, Modifier.size(Space.touch).clip(RoundedCornerShape(16.dp))) })
+        rosary -> ({ Artwork(item.artwork, Modifier.size(Space.touch).clip(RoundedCornerShape(Space.row)), thumbnail = true) })
         shelf != null -> ({ Thumbnail(shelf, completed) })
         else -> null
     }

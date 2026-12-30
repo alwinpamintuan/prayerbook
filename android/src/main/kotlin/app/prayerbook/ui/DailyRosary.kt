@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -53,7 +52,7 @@ internal fun DailyRosary(
         if (item.id == "rosary-joyful") {
             RosaryPortrait(Modifier.matchParentSize(), wideText, item.language == Language.FIL)
         } else {
-            Image(painterResource(item.artwork), null, Modifier.matchParentSize()
+            Image(printPainter(item.artwork), null, Modifier.matchParentSize()
                 .padding(start = maxWidth * .20f), contentScale = ContentScale.Crop,
                 alignment = BiasAlignment(.14f, -.82f))
             val wash = if (wideText) Modifier.background(Umber.copy(alpha = .84f)) else
@@ -112,7 +111,7 @@ internal fun Item.placeLabel(bookmark: Int, includeStep: Boolean = false): Strin
 /** Position the halo relative to the face so it stays aligned on narrow screens and tablets. */
 @Composable
 private fun RosaryPortrait(modifier: Modifier, wideText: Boolean, longTitle: Boolean) {
-    val portrait = painterResource(R.drawable.mary)
+    val portrait = printPainter(R.drawable.mary)
     Canvas(modifier) {
         val width = size.width.coerceAtMost(392.dp.toPx())
         val artWidth = width * .85f

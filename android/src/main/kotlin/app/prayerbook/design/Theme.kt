@@ -141,7 +141,7 @@ fun PrayerTheme(prefs: Preferences, content: @Composable () -> Unit) {
     MaterialExpressiveTheme(colorScheme = scheme, motionScheme = MotionScheme.expressive(),
         shapes = Shapes(medium = Space.corner, large = Space.large, extraLarge = Space.floating),
         typography = styles.material) {
-        CompositionLocalProvider(LocalStyles provides styles,
+        CompositionLocalProvider(LocalStyles provides styles, LocalPrints provides remember { PrintCache() },
             LocalLanguage provides prefs.language, LocalContrast provides contrast,
             LocalContentColor provides scheme.onSurface, content = content)
     }

@@ -144,20 +144,24 @@ fun Section(title: String, topSpacing: Dp? = null, action: (@Composable () -> Un
 }
 
 @Composable
-fun Artwork(art: Int, modifier: Modifier, file: File? = null, alignment: Alignment = Alignment.Center) {
-    val bitmap by produceState<ImageBitmap?>(null, file) {
-        if (file != null) value = withContext(Dispatchers.IO) {
-            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, options)
-            val edge = maxOf(options.outWidth, options.outHeight)
-            if (edge !in 1..32000) return@withContext null
-            options.inSampleSize = Integer.highestOneBit((edge / 640).coerceAtLeast(1))
-            options.inJustDecodeBounds = false
-            BitmapFactory.decodeFile(file.path, options)?.asImageBitmap()
-        }
+fun Artwork(
+    art: Int, modifier: Modifier, file: File? = null,
+    alignment: Alignment = Alignment.Center, thumbnail: Boolean = false,
+) {
+    val image = if (file == null) null else key(file) {
+        produceState<ImageBitmap?>(null) {
+            value = withContext(Dispatchers.IO) {
+                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.path, options)
+                val edge = maxOf(options.outWidth, options.outHeight)
+                if (edge !in 1..32000) return@withContext null
+                options.inSampleSize = Integer.highestOneBit((edge / 640).coerceAtLeast(1))
+                options.inJustDecodeBounds = false
+                BitmapFactory.decodeFile(file.path, options)?.asImageBitmap()
+            }
+        }.value
     }
-    val image = bitmap
-    if (image == null) Image(painterResource(art), null, modifier, alignment, ContentScale.Crop)
+    if (image == null) Image(printPainter(art, thumbnail), null, modifier, alignment, ContentScale.Crop)
     else Image(image, null, modifier, alignment, ContentScale.Crop)
 }
 

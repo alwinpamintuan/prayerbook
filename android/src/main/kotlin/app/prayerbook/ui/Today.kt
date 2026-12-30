@@ -223,7 +223,7 @@ private fun OnThisDay(date: LocalDate, prefs: Preferences, model: PrayerModel) {
         CalendarArtwork(date, prefs, Modifier.size(Space.touch).clip(CircleShape))
     }, segment = segmentShape(0, 2)) { model.to(Page.Day(date)) }
     Line(focus.title(language), focus.subtitle(language), leading = {
-        Artwork(focus.artwork, Modifier.size(Space.touch).clip(RoundedCornerShape(Space.row)))
+        Artwork(focus.artwork, Modifier.size(Space.touch).clip(RoundedCornerShape(Space.row)), thumbnail = true)
     }, segment = segmentShape(1, 2)) { model.to(Page.Seasonal(date)) }
 }
 
