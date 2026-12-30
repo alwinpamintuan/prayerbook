@@ -8,7 +8,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
@@ -77,6 +79,10 @@ fun AlbumPage(actions: Actions, shelves: List<Shelf>, page: Page.Album, stars: S
         }
         val sunday = LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY))
         val sundayIndex = Prayers.today(sunday, settings.seasonal).ordinal
+        var preview by remember(shelf) { mutableStateOf<Item?>(null) }
+        preview?.let { target ->
+            SavedRosaryChoice(target, model.reading, dismiss = { preview = null }) { actions.open(target) }
+        }
         LazyColumn(contentPadding = PaddingValues(bottom = Space.section)) {
             item { AlbumHeading(shelf, active) }
             itemsIndexed(groups, key = { _, series -> "series-${series.name}" }) { i, series ->
@@ -93,9 +99,14 @@ fun AlbumPage(actions: Actions, shelves: List<Shelf>, page: Page.Album, stars: S
                 val segment = segmentShape(groupStart, groupEnd)
                 if (part != null) {
                     SeriesDayRow(actions, item, part, stars, nextDays[part.series], segment)
+                } else if (shelf.id == Collection.ROSARY.name) {
+                    val place = model.reading.savedRosaryPlace(item)
+                    val schedule = rosarySchedule(i, sundayIndex)
+                    ItemLine(actions, item, stars, if (place == null) schedule else "$schedule\n$place", segment) {
+                        if (place == null) actions.open(item) else preview = item
+                    }
                 } else {
-                    val schedule = if (shelf.id == Collection.ROSARY.name) rosarySchedule(i, sundayIndex) else null
-                    ItemLine(actions, item, stars, schedule, segment)
+                    ItemLine(actions, item, stars, segment = segment)
                 }
             }
         }

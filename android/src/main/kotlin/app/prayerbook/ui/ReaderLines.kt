@@ -3,7 +3,7 @@ package app.prayerbook.ui
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -22,13 +22,18 @@ private fun List<ReaderLine>.splitReply(offset: Int, height: Int): ReaderLine? {
     }?.takeIf { reply -> any { it.top >= offset && it.bottom <= reply.top } }
 }
 
-/** Keep the last complete line for context. When just one line fits, reveal the
- * next one. The scroll state still owns the final page and the trailing inset. */
-internal fun List<ReaderLine>.nextLineOffset(offset: Int, height: Int): Int? {
+/** Repeat the last complete line unless the next unread line can start the final
+ * page. In that case repeating context would strand the leader above the reply. */
+internal fun List<ReaderLine>.nextLineOffset(
+    offset: Int, height: Int, lastPageOffset: Int = Int.MAX_VALUE,
+): Int? {
+    splitReply(offset, height)?.let { return it.top }
     val edge = offset + height
-    return splitReply(offset, height)?.top
-        ?: lastOrNull { it.top > offset && it.bottom <= edge }?.top
-        ?: firstOrNull { it.top > offset && it.top <= edge }?.top
+    val context = indexOfLast { it.top > offset && it.bottom <= edge }
+    if (context < 0) return firstOrNull { it.top > offset && it.top <= edge }?.top
+    val repeat = this[context].top
+    val unread = getOrNull(context + 1)?.top
+    return if (unread != null && repeat < lastPageOffset && unread >= lastPageOffset) unread else repeat
 }
 
 internal fun List<ReaderLine>.visibleWindow(offset: Int, height: Int): ReaderLine {
@@ -83,14 +88,16 @@ internal fun Modifier.readerTextLine(lines: ReaderLines?, id: Int) = if (lines =
     lines.place(id, it.positionInParent().y.roundToInt())
 }
 
-/** Keep drags continuous, then hide fragments at the edges when the page rests. */
-internal fun Modifier.readerLineBounds(scroll: ScrollState, lines: ReaderLines, pinnedHeight: Int = 0) = drawWithContent {
+/** Compute one clip per resting viewport. Drags and animations draw without line scans. */
+internal fun Modifier.readerLineBounds(scroll: ScrollState, lines: ReaderLines, pinnedHeight: Int = 0) = drawWithCache {
     if (scroll.isScrollInProgress || scroll.maxValue == 0) {
-        drawContent()
+        onDrawWithContent { drawContent() }
     } else {
         val visible = lines.measured.visibleWindow(scroll.value + pinnedHeight, size.height.roundToInt() - pinnedHeight)
-        clipRect(top = pinnedHeight + visible.top.toFloat(), bottom = pinnedHeight + visible.bottom.toFloat()) {
-            this@drawWithContent.drawContent()
+        onDrawWithContent {
+            clipRect(top = pinnedHeight + visible.top.toFloat(), bottom = pinnedHeight + visible.bottom.toFloat()) {
+                this@onDrawWithContent.drawContent()
+            }
         }
     }
 }

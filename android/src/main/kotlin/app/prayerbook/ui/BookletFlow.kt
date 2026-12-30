@@ -106,7 +106,9 @@ internal fun BookletFlow(
             session.go(section, index)
         }
     }
-    BackHandler(enabled = session.phase == BookletPhase.AMEN && day == null) { session.go(section, index) }
+    BackHandler(enabled = session.phase == BookletPhase.AMEN && day == null && spec.id != BookletId.UNDAS) {
+        session.go(section, index)
+    }
     BackHandler(enabled = session.inspecting) { session.returnToPrayer() }
     val back = if (session.inspecting) session::returnToPrayer else model::back
     val favorite = when (spec.id) {
@@ -165,7 +167,7 @@ internal fun BookletFlow(
                         actions.open(next)
                     })
             } else if (spec.id == BookletId.UNDAS) {
-                AmenFlow(spec.name(language), null, { session.go(section, index) }, model::back)
+                AmenFlow(spec.name(language), null, onReopen = { session.go(section, index) }, onDone = model::back)
             } else RitualConclusion(spec.name(language), null,
                 onAgain = { timers.clear(); session.go(sections.first()) }, onToday = model::back,
                 repeatLabel = words("Pray again", "Magdasal muli"),

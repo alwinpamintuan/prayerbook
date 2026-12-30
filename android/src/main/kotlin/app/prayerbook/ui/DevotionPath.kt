@@ -41,6 +41,11 @@ internal class DevotionPath(val groups: List<List<Cue>>) {
         DecadeView.TEXT -> page(index, PrayerMode.GUIDED)
     }
 
+    /** Focus belongs to the whole spoken mystery, including its opening and closing prayers.
+     * The silent timer, reflection and order keep their own controls. */
+    fun canFocus(index: Int, page: DevotionPage, mode: PrayerMode): Boolean =
+        page == DevotionPage.PRAYER && mode != PrayerMode.HANDS_FREE && steps[index].mystery != null
+
     /** The single Hail Mary row represents ten distinct positions, including the saved one. */
     fun openRow(index: Int, first: Int): Int {
         val current = steps[index]
@@ -95,6 +100,12 @@ internal class DevotionPath(val groups: List<List<Cue>>) {
     }
 
     fun afterDecade(index: Int) = decades.getValue(steps[index].decade).last() + 1
+
+    /** Reflect is an overlay on an existing prayer. Only a fresh announcement advances. */
+    fun afterReflection(index: Int, restart: Boolean = false): Int {
+        val firstPrayer = beforeDecade(index) + 1
+        return if (restart) firstPrayer else maxOf(index, firstPrayer)
+    }
 
     // Keep the timer and scroll container mounted within a decade. The words of
     // identical beads do not slide, only the marker on the strand travels.

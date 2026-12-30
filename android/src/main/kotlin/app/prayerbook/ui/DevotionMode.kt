@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextAlign
@@ -23,11 +24,18 @@ import app.prayerbook.model.pick
 import prayerbook.core.Cue
 
 @Composable
-private fun PrayerMode.label() = when (this) {
+internal fun PrayerMode.label() = when (this) {
     PrayerMode.GUIDED -> words("Guided", "May gabay")
-    PrayerMode.CONTEMPLATIVE -> words("Contemplative", "Pagninilay")
+    PrayerMode.CONTEMPLATIVE -> words("Contemplative", "Gamit ang rosaryo")
     PrayerMode.HANDS_FREE -> words("Hands-free", "Kusang paglipat")
 }
+
+private val PrayerMode.icon: Int
+    get() = when (this) {
+        PrayerMode.GUIDED -> R.drawable.ic_book_open
+        PrayerMode.CONTEMPLATIVE -> R.drawable.ic_contemplate
+        PrayerMode.HANDS_FREE -> R.drawable.ic_devotion_timer
+    }
 
 @Composable
 private fun PrayerMode.description() = when (this) {
@@ -48,6 +56,7 @@ internal fun DevotionBar(
         verticalAlignment = Alignment.CenterVertically) {
         RoundAction(R.drawable.ic_arrow_left, words("Back", "Bumalik"), false, action = back)
         val label = words("Change prayer mode", "Baguhin ang paraan ng pagdarasal")
+        val modeName = mode.label()
         val colors = MaterialTheme.colorScheme
         Box(Modifier.weight(1f)) {
             Row(Modifier.heightIn(min = Space.touch)
@@ -56,14 +65,36 @@ internal fun DevotionBar(
                 Row(Modifier.background(colors.surfaceContainer, Space.corner)
                     .padding(horizontal = Space.gap, vertical = Space.small),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(mode.label(), Modifier.weight(1f, fill = false), style = Type.strong)
+                    if (fitsTextRow(if (focus == null) 330.dp else 378.dp)) {
+                        Text(modeName, Modifier.weight(1f, fill = false), style = Type.strong)
+                    } else {
+                        Symbol(mode.icon, 22.dp, colors.primary, modeName)
+                    }
                     Spacer(Modifier.width(Space.hair))
                     Box(Modifier.rotate(90f)) { Symbol(R.drawable.ic_chevron_right, 18.dp, colors.primary) }
                 }
             }
         }
-        if (focus != null) RoundAction(R.drawable.ic_focus, words("Focus", "Tumutok"), false, action = focus)
-        ReadingOptionsButton(model, options, passage, extra = language)
+        val focusLabel = words("Focus", "Tumutok")
+        if (focus != null) RoundAction(R.drawable.ic_focus, focusLabel, false, action = focus)
+        ReadingOptionsButton(model, options, passage) {
+            if (focus != null) {
+                ListItem(
+                    supportingContent = {
+                        Text(words("Hide controls. Tap the prayer to advance.",
+                            "Itago ang mga kontrol. Pindutin ang dasal para umusad."), style = Type.detail)
+                    },
+                    leadingContent = { Symbol(R.drawable.ic_focus, color = colors.primary) },
+                    modifier = Modifier.padding(horizontal = Space.edge).padding(bottom = Space.row)
+                        .clip(Space.corner).press {
+                            options(false)
+                            focus()
+                        },
+                    colors = ListItemDefaults.colors(containerColor = colors.surfaceContainerHigh),
+                ) { Text(focusLabel, style = Type.strong) }
+            }
+            language()
+        }
         RoundAction(R.drawable.ic_list, item.navigationTitle(), false, action = choose)
     }
 }
@@ -129,11 +160,6 @@ private fun ModeRow(mode: PrayerMode, active: Boolean, resume: String?, choose: 
     val colors = MaterialTheme.colorScheme
     val ink = if (active) colors.onPrimaryContainer else colors.onSurface
     val shape = segmentShape(mode.ordinal, PrayerMode.entries.size)
-    val icon = when (mode) {
-        PrayerMode.GUIDED -> R.drawable.ic_book_open
-        PrayerMode.CONTEMPLATIVE -> R.drawable.ic_contemplate
-        PrayerMode.HANDS_FREE -> R.drawable.ic_devotion_timer
-    }
     Surface(shape = shape, color = if (active) colors.primaryContainer else colors.surfaceContainer) {
         Row(Modifier.fillMaxWidth().selectable(active, role = Role.RadioButton, onClick = choose)
             .padding(Space.row), horizontalArrangement = Arrangement.spacedBy(Space.gap),
@@ -141,7 +167,7 @@ private fun ModeRow(mode: PrayerMode, active: Boolean, resume: String?, choose: 
             if (!enlargedText) Box(Modifier.size(44.dp)
                 .background(if (active) colors.primary else colors.surface,
                     if (active) Emblems.rosette else CircleShape), contentAlignment = Alignment.Center) {
-                Symbol(icon, 24.dp, if (active) colors.onPrimary else colors.primary)
+                Symbol(mode.icon, 24.dp, if (active) colors.onPrimary else colors.primary)
             }
             Column(Modifier.weight(1f)) {
                 Text(mode.label(), style = Type.strong, color = ink)

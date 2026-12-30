@@ -55,7 +55,8 @@ internal fun BookReader(
     val role = if (style == BookStyle.ANGELUS) rememberSaveable(item.id) {
         mutableStateOf(if (prefs.groupReading) AngelusRole.TOGETHER else AngelusRole.PERSONAL)
     } else null
-    val leaf = key(role?.value) { rememberLeaf(item, index, index to quiet) }
+    // A translated verse keeps the same role, but its line breaks and scroll offsets differ.
+    val leaf = key(item.language, role?.value) { rememberLeaf(item, index, index to quiet) }
     val recording = item.takeIf { it.guided && !privateReading }
     val spoken = spokenCue(actions, recording, book.pages[index])
     val header = when {
@@ -69,9 +70,11 @@ internal fun BookReader(
     Column(Modifier.fillMaxSize().navigationBarsPadding()) {
         Header(header, model::back) {
             if (!contents && !privateReading) Favorite(item, stars, model)
-            ReadingOptionsButton(model, passage = book.pages[index], responsive = responsive,
-                litany = style == BookStyle.LITANY) {
-                if (litany || style == BookStyle.ANGELUS) LitanyLanguage(model, item, index)
+            key(item.language) {
+                ReadingOptionsButton(model, passage = book.pages[index], responsive = responsive,
+                    litany = style == BookStyle.LITANY) {
+                    if (litany || style == BookStyle.ANGELUS) LitanyLanguage(model, item, index)
+                }
             }
             if (contents) RoundAction(R.drawable.ic_list, item.navigationTitle(), false) { choosing = true }
         }
@@ -128,8 +131,9 @@ private fun BookPage(
         val compact = maxHeight < 540.dp || enlargedText
         val contentHeight = (maxHeight - readerTrailingInset).coerceAtLeast(0.dp)
         val centered = layout.style == BookStyle.FAMILIAR || layout.style == BookStyle.EXAMINATION
+        val edge = if (layout.style == BookStyle.ANGELUS && enlargedText) Space.small else Space.edge
         Column(Modifier.fillMaxWidth().verticalScroll(leaf.scroll).heightIn(min = maxHeight)
-            .padding(horizontal = Space.edge).padding(bottom = readerTrailingInset),
+            .padding(horizontal = edge).padding(bottom = readerTrailingInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = if (centered) Arrangement.Center else Arrangement.Top
         ) {

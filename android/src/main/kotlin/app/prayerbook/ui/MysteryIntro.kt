@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -30,10 +31,12 @@ internal fun RosaryMeditation(
     cue: Cue,
     onBack: () -> Unit,
     onBegin: () -> Unit,
+    onRestart: (() -> Unit)?,
     onPause: () -> Unit,
     headerActions: @Composable RowScope.() -> Unit,
 ) {
-    MeditationPage(item, cue, onBegin, onPause, header = { Header(item.title, onBack, headerActions) })
+    MeditationPage(item, cue, onBegin, onPause, onRestart = onRestart,
+        header = { Header(item.title, onBack, headerActions) })
 }
 
 /** Routines supply their own header, previous action and silence state. */
@@ -76,11 +79,25 @@ private fun MeditationPage(
     onBegin: () -> Unit,
     onPause: () -> Unit,
     onPrevious: (() -> Unit)? = null,
+    onRestart: (() -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
 ) {
     val reflection = checkNotNull(mysteryReflection(item.id, cue.decade, item.language))
-    RosaryLeaf(cue, words("Pray this decade", "Dasalin ang dekada"), onPrevious, onBegin,
-        header = header, options = { PauseInSilence(onPause) }) { content ->
+    val action = when {
+        onRestart == null -> words("Pray this decade", "Dasalin ang dekada")
+        cue.bead > 0 -> words("Continue at bead ${cue.bead}", "Ituloy sa ika-${cue.bead} na butil")
+        else -> words("Continue", "Ituloy") + " · " + cue.title
+    }
+    RosaryLeaf(cue, action, onPrevious, onBegin, header = header, options = {
+        FlowRow(horizontalArrangement = Arrangement.Center) {
+            PauseInSilence(onPause)
+            if (onRestart != null) {
+                TextButton(onClick = onRestart, modifier = Modifier.padding(bottom = Space.gap).heightIn(min = Space.touch)) {
+                    Text(words("Restart decade", "Ulitin ang dekada"), style = Type.action)
+                }
+            }
+        }
+    }) { content ->
         IllustratedReading(content, if (item.language == Language.FIL) 158.dp else 198.dp,
             header = {}, art = {
                 if (item.id == "rosary-joyful" && cue.decade == 1) {
@@ -110,8 +127,9 @@ private fun MysteryReading(item: Item, cue: Cue, reflection: MysteryReflection) 
     val script = Type.supportingPrayer
     val gap = if (compact) Space.gap else Space.row
     Text(reflection.scene, Modifier.padding(top = gap), style = script, textAlign = TextAlign.Center)
-    Text(reflection.question, Modifier.padding(top = gap), color = accent, textAlign = TextAlign.Center,
-        style = Type.prayer.copy(fontStyle = Type.coverEmphasis.fontStyle, lineBreak = LineBreak.Heading))
+    Text(reflection.question, Modifier.padding(top = if (compact) Space.row else Space.edge),
+        color = accent, textAlign = TextAlign.Center,
+        style = Type.focusPrayer.copy(fontStyle = Type.coverEmphasis.fontStyle, lineBreak = LineBreak.Heading))
     Box(Modifier.padding(vertical = if (compact) Space.small else Space.gap)) { ReadingFlourish() }
     Text(reflection.prayer, style = script.copy(lineBreak = LineBreak.Heading), textAlign = TextAlign.Center)
 }

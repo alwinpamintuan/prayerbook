@@ -174,6 +174,8 @@ fun Prayerbook(model: PrayerModel, controller: MediaController?) {
                         // A new visit must never restore a previous Amen, pause or focus overlay.
                         content()
                     }
+                    // The Angelus speaking role belongs to this visit, including changes of language.
+                    page is Page.Reader && page.item.id == CalendarText.ANGELUS.id -> content()
                     page is Page.Booklet -> content()
                     else -> saved.SaveableStateProvider(key, content)
                 }
@@ -199,6 +201,7 @@ fun Prayerbook(model: PrayerModel, controller: MediaController?) {
 
 // Replacing a stop within an edition keeps the header and navigation controls mounted.
 internal fun Item.readerKey(): String {
+    if (id == CalendarText.ANGELUS.id) return "read-$id-$revision"
     val section = part?.series?.takeIf { it == Series.STATIONS || it.length == 9 && it != Series.MERCY }
     return "read-${section?.name ?: id}-$revision-$language"
 }

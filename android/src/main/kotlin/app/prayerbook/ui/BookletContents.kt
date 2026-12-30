@@ -92,7 +92,14 @@ internal fun BookletContents(
                 Spacer(Modifier.width(Space.small))
                 val title = words("Resume Rosary", "Ituloy ang Rosaryo")
                 val bead = cue.bead
-                Text(if (bead > 0) title + words(" · Bead $bead", " · Butil $bead") else title, style = Type.action)
+                val position = if (bead > 0) words("Bead $bead", "Butil $bead") else cue.title
+                val destination = listOfNotNull(cue.mystery, position).distinct().joinToString(" · ")
+                if (compact) {
+                    Text(title, Modifier.semantics { stateDescription = destination }, style = Type.action)
+                } else Column {
+                    Text(title, style = Type.action)
+                    Text(destination, style = Type.detail, color = colors.onSurfaceVariant)
+                }
             }
         }
         val start = if (compact) current else current - 1

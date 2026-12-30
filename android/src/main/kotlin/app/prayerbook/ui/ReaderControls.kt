@@ -36,7 +36,7 @@ internal fun readMoreAction(scroll: ScrollState, lines: ReaderLines? = null): ((
     return {
         if (!scroll.isScrollInProgress) {
             scope.launch {
-                val target = lines?.measured?.nextLineOffset(scroll.value, scroll.viewportSize)
+                val target = lines?.measured?.nextLineOffset(scroll.value, scroll.viewportSize, scroll.maxValue - inset)
                 if (target == null) scroll.animateScrollBy(scroll.viewportSize * .8f)
                 else scroll.animateScrollTo(target.coerceAtMost(scroll.maxValue))
             }
@@ -62,7 +62,7 @@ internal fun ReaderActions(
         // Allow a two-line destination and a one-line Read more to share the same footprint.
         val height = when {
             compact && (paired || previous != null) -> with(LocalDensity.current) {
-                maxOf(56.dp, Type.action.lineHeight.toDp() * 2 + Space.gap * 2)
+                maxOf(56.dp, Type.strong.lineHeight.toDp() * 2 + Space.small * 2)
             }
             compact -> 56.dp
             else -> 62.dp
@@ -77,7 +77,9 @@ internal fun ReaderActions(
                     onClick = previous ?: {}, enabled = previous != null,
                     modifier = Modifier.width(if (compact) 60.dp else 78.dp).then(sizing),
                     shapes = shapes,
-                    colors = ButtonDefaults.buttonColors(colors.secondaryContainer, colors.onSecondaryContainer),
+                    colors = ButtonDefaults.buttonColors(colors.secondaryContainer, colors.onSecondaryContainer,
+                        disabledContainerColor = colors.surfaceContainerLow,
+                        disabledContentColor = colors.onSurface.copy(alpha = .38f)),
                     contentPadding = PaddingValues(Space.small)
                 ) {
                     Symbol(R.drawable.ic_arrow_left, 23.dp, label = words("Previous", "Nakaraan"))
@@ -87,9 +89,9 @@ internal fun ReaderActions(
                 onClick = more ?: advance,
                 shapes = shapes,
                 modifier = Modifier.weight(1f).then(sizing),
-                contentPadding = PaddingValues(Space.gap)
+                contentPadding = PaddingValues(horizontal = Space.gap, vertical = Space.small)
             ) {
-                Text(forward, Modifier.weight(1f, fill = false), style = Type.action, textAlign = TextAlign.Center)
+                Text(forward, Modifier.weight(1f, fill = false), style = Type.strong, textAlign = TextAlign.Center)
                 if (!compact) {
                     Spacer(Modifier.width(Space.gap))
                     Symbol(icon, 21.dp)

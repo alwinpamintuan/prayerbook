@@ -13,6 +13,7 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.prayerbook.R
+import app.prayerbook.data.PrayerMode
 import app.prayerbook.design.*
 import app.prayerbook.model.Item
 import app.prayerbook.model.name
@@ -56,13 +57,13 @@ internal fun RosaryDecade(
                     if (bookletId.isShrine) ShrinePrint(ShrineCover.BLUE, frame)
                     else GravesidePrint(frame)
                 }) {
-                DecadeOrder(context, cue, groups, rows, onOpen)
+                DecadeOrder(context, index, groups, rows, onOpen)
             }
         } else {
             Column(content.fillMaxWidth().padding(horizontal = Space.edge),
                 verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 ReadingFlourish()
-                DecadeOrder(context, cue, groups, rows, onOpen)
+                DecadeOrder(context, index, groups, rows, onOpen)
             }
         }
     }
@@ -70,8 +71,9 @@ internal fun RosaryDecade(
 
 @Composable
 private fun DecadeOrder(
-    context: String, cue: Cue, groups: List<List<Cue>>, rows: List<IntRange>, open: (Int) -> Unit,
+    context: String, index: Int, groups: List<List<Cue>>, rows: List<IntRange>, open: (Int) -> Unit,
 ) {
+    val cue = groups[index].first()
     val colors = MaterialTheme.colorScheme
     val compact = shortPrayerWindow || enlargedText
     Text(context, Modifier.padding(top = if (compact) Space.gap else Space.edge),
@@ -100,7 +102,14 @@ private fun DecadeOrder(
                     Text(count.toString(), Modifier.padding(Space.hair), style = Type.counter,
                         color = if (count > 1) colors.onPrimaryContainer else colors.onSurfaceVariant)
                 }
-                Text(title, Modifier.weight(1f), style = Type.strong)
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = Type.strong)
+                    if (index in range && cue.bead > 0) {
+                        val resume = words("Resume at bead ${cue.bead}", "Ituloy sa ika-${cue.bead} na butil")
+                        Text(resume, Modifier.semantics { stateDescription = "$context · ${cue.mystery.orEmpty()}" },
+                            style = Type.label, color = colors.primary)
+                    }
+                }
                 Symbol(R.drawable.ic_chevron_right, 19.dp, colors.primary)
             }
         }
@@ -120,11 +129,13 @@ private fun DecadeOptions(onMode: () -> Unit, onReflect: () -> Unit) {
                 .semantics { onClick(label = changeMode, action = null) },
             contentPadding = PaddingValues(horizontal = Space.gap, vertical = Space.small)) {
             if (!compactRows) Symbol(R.drawable.ic_contemplate, 19.dp)
-            Text(words("Contemplative", "Mapagnilay"), Modifier.weight(1f, fill = false)
+            Text(PrayerMode.CONTEMPLATIVE.label(), Modifier.weight(1f, fill = false)
                 .padding(horizontal = Space.hair), style = Type.label, textAlign = TextAlign.Center)
             if (!enlargedText) Symbol(R.drawable.ic_chevron_right, 17.dp)
         }
-        TextButton(onClick = onReflect, modifier = Modifier.heightIn(min = Space.touch).weight(1f, fill = false)) {
+        val reflect = words("Reflect on the mystery", "Pagnilayan ang misteryo")
+        TextButton(onClick = onReflect, modifier = Modifier.heightIn(min = Space.touch).weight(1f, fill = false)
+            .semantics { onClick(label = reflect, action = null) }) {
             if (!compactRows) Symbol(R.drawable.ic_book_open, 19.dp)
             Text(words("Reflect", "Magnilay"), Modifier.padding(start = Space.hair),
                 style = Type.label, textAlign = TextAlign.Center)

@@ -85,10 +85,14 @@ private fun GuidedText(
         item.language.pick(" · $closing of 3", " · $closing sa 3")
     BoxWithConstraints(Modifier.fillMaxSize().readerLineBounds(scroll, lines)) {
         val compact = maxHeight < 510.dp || enlargedText
+        val singleHeading = enlargedText && linkedDay == null
         Column(Modifier.fillMaxWidth().verticalScroll(scroll).padding(horizontal = Space.edge)
             .padding(bottom = readerTrailingInset)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (cue.decade > 0) {
+                if (singleHeading) {
+                    // The strand and mode sheet retain the full position, even at 200% type.
+                    Spacer(Modifier.height(Space.hair))
+                } else if (cue.decade > 0) {
                     if (compact) Spacer(Modifier.height(Space.hair)) else DecadeProgress(cue.decade)
                     ChapterText(item, cue, compact, linkedDay)
                 } else {
@@ -103,6 +107,7 @@ private fun GuidedText(
                     tint = MaterialTheme.colorScheme.primary)
                 Text(name, Modifier.padding(top = if (compact) Space.small else 28.dp).semantics {
                     heading()
+                    if (singleHeading && cue.bead == 0) stateDescription = cue.mystery ?: chapter.orEmpty()
                     if (closing != null) liveRegion = LiveRegionMode.Polite
                 }, style = if (compact || mercyBead || closing != null) Type.compactHero else Type.hero,
                     textAlign = TextAlign.Center)

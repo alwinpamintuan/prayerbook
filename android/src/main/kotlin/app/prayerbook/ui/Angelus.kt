@@ -29,7 +29,8 @@ internal enum class AngelusRole(val en: String, val fil: String) {
 @Composable
 internal fun AngelusSelector(current: AngelusRole, select: (AngelusRole) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = Space.row)) {
+    val spacing = if (enlargedText) Space.small else Space.row
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = spacing)) {
         if (maxWidth / LocalDensity.current.fontScale < 280.dp) {
             var open by rememberSaveable { mutableStateOf(false) }
             FilledTonalButton({ open = true }, Modifier.fillMaxWidth().heightIn(min = Space.touch)) {
@@ -123,8 +124,17 @@ private fun AngelusLine(turn: AngelusTurn, role: AngelusRole, i: Int, compact: B
     val shared = role != AngelusRole.PERSONAL
     val response = shared && turn.response
     val cue = !turn.response && role == AngelusRole.RESPONSES
-    val vertical = if (compact) Space.gap else Space.edge
-    val inset = if (compact) Space.row else 22.dp
+    val large = enlargedText
+    val vertical = when {
+        large -> Space.small
+        compact -> Space.gap
+        else -> Space.edge
+    }
+    val inset = when {
+        large -> Space.gap
+        compact -> Space.row
+        else -> 22.dp
+    }
     val panel = if (response) colors.primaryContainer else colors.surface
     val ink = if (response) colors.onPrimaryContainer else colors.primary
     if (shared) {

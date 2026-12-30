@@ -3,6 +3,7 @@ package app.prayerbook.ui
 import app.prayerbook.model.bookLayout
 import app.prayerbook.model.items
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import prayerbook.core.Language
 import prayerbook.devotions.Devotions
@@ -10,6 +11,13 @@ import prayerbook.devotions.Devotions
 class AngelusTurnTest {
     private fun edition(language: Language) = Devotions.albums.flatMap { it.items(language) }
         .single { it.id == "pack/prayerbook.everyday/angelus" }
+
+    @Test fun theRoleSelectorKeepsItsIdentityOnlyAcrossEditionsOfTheSameRevision() {
+        val english = edition(Language.EN)
+        val filipino = edition(Language.FIL)
+        assertEquals(english.readerKey(), filipino.readerKey())
+        assertNotEquals(english.readerKey(), filipino.copy(revision = filipino.revision + 1).readerKey())
+    }
 
     @Test fun eachPagePairsLeaderAndAllWithoutMovingBookmarksOrRepeatingTheInvitation() {
         for (language in Language.entries) {

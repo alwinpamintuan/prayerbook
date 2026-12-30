@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.prayerbook.R
 import app.prayerbook.design.*
@@ -23,7 +24,14 @@ internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>
         mutableStateOf(if (model.reading.started(item)) RosaryStage.READ else RosaryStage.BEFORE)
     }
     var sets by remember { mutableStateOf(false) }
+    var preview by remember { mutableStateOf<Item?>(null) }
     var quiet by remember { mutableStateOf(false) }
+    fun choose(other: Item) {
+        sets = false
+        if (model.stack.lastOrNull() !== visit || other.id == item.id) return
+        model.reading.onOpen(other)
+        model.stack[model.stack.lastIndex] = Page.Reader(other).also { it.intention = visit.intention }
+    }
     fun returnToClosing() {
         model.reading.mark(item, item.readingPages().lastIndex)
         stage = RosaryStage.READ
@@ -50,28 +58,64 @@ internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>
             Section(words("Choose mysteries", "Mga misteryo"))
             for (set in Mystery.entries) {
                 val other = shelves.calendarRosary(set) ?: continue
-                ListItem(headlineContent = { Text(other.title, style = Type.strong) },
+                val place = model.reading.savedRosaryPlace(other)
+                ListItem(
+                    supportingContent = if (place != null) ({ Text(place, style = Type.detail) }) else null,
                     trailingContent = {
                         if (other.id == item.id) Symbol(R.drawable.ic_check, Space.section, MaterialTheme.colorScheme.primary)
                     }, modifier = Modifier.press {
-                        sets = false
-                        if (model.stack.lastOrNull() === visit && other.id != item.id) {
-                            model.reading.onOpen(other)
-                            model.stack[model.stack.lastIndex] = Page.Reader(other).also { it.intention = visit.intention }
-                        }
-                    })
+                        if (place != null) preview = other else choose(other)
+                    }) { Text(other.title, style = Type.strong) }
             }
         }
     }
+    preview?.let { target ->
+        SavedRosaryChoice(target, model.reading, dismiss = { preview = null }) { choose(target) }
+    }
+}
+
+internal fun ReadingProgress.savedRosaryPlace(item: Item) =
+    if (started(item)) item.placeLabel(index(item), includeStep = true) else null
+
+/** Both mystery lists preview a saved place without promoting it to Today's latest prayer. */
+@Composable
+internal fun SavedRosaryChoice(item: Item, reading: ReadingProgress, dismiss: () -> Unit, open: () -> Unit) {
+    AlertDialog(onDismissRequest = dismiss,
+        title = {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(item.title, Modifier.weight(1f))
+                RoundAction(R.drawable.ic_x, words("Cancel", "Kanselahin"), tonal = false, action = dismiss)
+            }
+        },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Space.gap)) {
+                Text(item.placeLabel(reading.index(item), includeStep = true),
+                    style = Type.strong, color = MaterialTheme.colorScheme.primary)
+                Text(words("Starting over clears this saved place.",
+                    "Mabubura ang puwestong ito kung magsisimula kang muli."))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                dismiss()
+                open()
+            }) { Text(words("Continue", "Ituloy")) }
+        },
+        dismissButton = {
+            TextButton(onClick = {
+                dismiss()
+                reading.mark(item, null)
+                open()
+            }) { Text(words("Start over", "Magsimulang muli")) }
+        })
 }
 
 @Composable
-internal fun AmenFlow(title: String, intention: Intention?, onBack: () -> Unit, onDone: () -> Unit) {
+internal fun AmenFlow(title: String, intention: Intention?, onReopen: () -> Unit, onDone: () -> Unit) {
     var quiet by remember { mutableStateOf(false) }
-    fun back() { if (quiet) quiet = false else onBack() }
-    BackHandler(onBack = ::back)
+    BackHandler { if (quiet) quiet = false else onDone() }
     if (quiet) PrayerSilence { quiet = false }
-    else PrayerAmen(title, intention, onPause = { quiet = true }, onBack = ::back, onDone = onDone)
+    else PrayerAmen(title, intention, onPause = { quiet = true }, onReopen = onReopen, onDone = onDone)
 }
 
 /** A matching built-in cue is required before carrying a position across editions. */

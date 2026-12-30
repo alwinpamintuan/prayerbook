@@ -67,7 +67,7 @@ internal fun DevotionReader(
     val page = if (summaryMode) path.contemplativePage(index, view)
         else path.page(index, options.mode, linkedDay != null)
     val expanded = summaryMode && view != DecadeView.ORDER
-    val canFocus = !chaplet && page == DevotionPage.PRAYER && cue.decade > 0 && cue.bead > 0
+    val canFocus = path.canFocus(index, page, options.mode)
     val focused = canFocus && focus
     val haptics = LocalHapticFeedback.current
     val top = model.stack.lastOrNull() as? Page.Reader
@@ -147,10 +147,14 @@ internal fun DevotionReader(
     when {
         silent -> PrayerSilence { silentAt = -1 }
         page == DevotionPage.MYSTERY -> key(cue.decade) {
-            RosaryMeditation(item, cue, ::back, onBegin = {
+            fun pray(restart: Boolean) {
                 if (summaryMode) view = DecadeView.TEXT
-                go(path.beforeDecade(index) + 1)
-            }, onPause = { silentAt = index }) {
+                go(path.afterReflection(index, restart))
+            }
+            val canRestart = index > path.afterReflection(index, restart = true)
+            RosaryMeditation(item, cue, ::back, onBegin = { pray(false) },
+                onRestart = if (canRestart) ({ pray(true) }) else null,
+                onPause = { silentAt = index }) {
                 ReadingOptionsButton(model, readingOptions, path.groups[index], extra = language)
                 list()
             }

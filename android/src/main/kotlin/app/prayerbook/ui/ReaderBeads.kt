@@ -60,7 +60,7 @@ internal fun BeadProgress(cue: Cue, chapter: String?, choose: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        if (!short) Beads(active, total)
+        if (!short && !enlargedText) Beads(active, total)
         Row(verticalAlignment = Alignment.CenterVertically) {
             val ink = MaterialTheme.colorScheme.primary
             Text(label, style = Type.counter, color = ink)

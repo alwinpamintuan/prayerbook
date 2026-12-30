@@ -45,7 +45,7 @@ private fun ReadingFlow(actions: Actions, item: Item, stars: Set<String>, shelve
     ) { end ->
         when {
             end != null && book?.style == BookStyle.ANGELUS -> AmenFlow(
-                end.item.title, null, onBack = {
+                end.item.title, null, onReopen = {
                     model.reading.mark(item, book.pages.lastIndex)
                     ending = null
                 }, onDone = model::back)

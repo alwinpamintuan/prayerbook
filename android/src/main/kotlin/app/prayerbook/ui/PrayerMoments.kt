@@ -113,9 +113,15 @@ private fun IntentionPicker(selected: Intention?, dismiss: () -> Unit, choose: (
 
 @Composable
 internal fun PrayerAmen(
-    title: String, intention: Intention?, onPause: () -> Unit, onBack: () -> Unit, onDone: () -> Unit,
+    title: String, intention: Intention?, onPause: () -> Unit, onReopen: () -> Unit, onDone: () -> Unit,
 ) {
-    PrayerMoment(header = { Header(title, onBack) }, onPause = onPause,
+    var confirm by remember { mutableStateOf(false) }
+    val reopen = words("Reopen last prayer", "Balikan ang huling dasal")
+    PrayerMoment(header = {
+        Header(title, onDone) {
+            RoundAction(R.drawable.ic_book_open, reopen, tonal = false) { confirm = true }
+        }
+    }, onPause = onPause,
         actionLabel = words("Done", "Tapos na"), action = onDone, finish = true) {
         val compact = shortPrayerWindow || enlargedText
         PeaceDove(Modifier.width(if (compact) 242.dp else 288.dp).aspectRatio(292f / 236f))
@@ -134,6 +140,19 @@ internal fun PrayerAmen(
             }
         }
     }
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+        title = { Text("$reopen?") },
+        text = { Text(words("Your place will be saved on the last page.",
+            "Tatandaan ang iyong puwesto sa huling pahina.")) },
+        confirmButton = {
+            TextButton(onClick = {
+                confirm = false
+                onReopen()
+            }) { Text(words("Reopen", "Balikan")) }
+        },
+        dismissButton = {
+            TextButton(onClick = { confirm = false }) { Text(words("Cancel", "Kanselahin")) }
+        })
 }
 
 @Composable
