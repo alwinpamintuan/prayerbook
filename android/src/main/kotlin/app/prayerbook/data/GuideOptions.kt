@@ -19,6 +19,16 @@ data class GuideOptions(
     val gapMillis get() = when (gap) { 0 -> 450L; 1 -> 1150L; else -> 2400L }
     val mysteryPauseMillis get() = when (between) { 0 -> 0L; 1 -> 5000L; else -> null }
 
+    /** An unchanged draft field must not undo a choice saved while the sheet was open. */
+    internal fun applyEdits(opened: GuideOptions, edited: GuideOptions) = copy(
+        mode = if (edited.mode != opened.mode) edited.mode else mode,
+        speed = if (edited.speed != opened.speed) edited.speed else speed,
+        responseSeconds = if (edited.responseSeconds != opened.responseSeconds) edited.responseSeconds else responseSeconds,
+        gap = if (edited.gap != opened.gap) edited.gap else gap,
+        between = if (edited.between != opened.between) edited.between else between,
+        sound = if (edited.sound != opened.sound) edited.sound else sound,
+    )
+
     companion object {
         val speeds = listOf(0.8f, 0.9f, 1f, 1.1f, 1.2f)
         val responseRange = 4..45

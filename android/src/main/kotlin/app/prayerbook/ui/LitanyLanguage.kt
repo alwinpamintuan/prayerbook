@@ -14,7 +14,7 @@ internal fun LitanyLanguage(model: PrayerModel, source: Item, index: Int) {
         val page = model.stack.lastOrNull() as? Page.Reader
         if (language == pair.target.language && page?.item == source) {
             model.stack[model.stack.lastIndex] = Page.Reader(pair.target, index)
-            model.update(model.settings.value.copy(language = language))
+            model.update { it.copy(language = language) }
         }
     }
 }

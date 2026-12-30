@@ -33,8 +33,9 @@ internal fun RosaryFlow(actions: Actions, visit: Page.Reader, stars: Set<String>
     var preview by remember { mutableStateOf<Item?>(null) }
     fun begin(mode: PrayerMode) {
         if (stage != RosaryStage.BEFORE || model.stack.lastOrNull() !== visit) return
-        val prefs = model.settings.value
-        if (prefs.rosary.mode != mode) model.update(prefs.copy(rosary = prefs.rosary.copy(mode = mode)))
+        if (model.settings.value.rosary.mode != mode) {
+            model.update { it.copy(rosary = it.rosary.copy(mode = mode)) }
+        }
         if (mode == PrayerMode.CONTEMPLATIVE) {
             // The physical shortcut starts with the first decade, leaving the opening prayers in the index.
             item.physicalRosaryStart()?.let { model.reading.mark(item, it) }
@@ -146,7 +147,7 @@ internal fun RosaryLanguage(model: PrayerModel, source: Item, index: Int) {
         if (page.item != source) return
         model.reading.mark(target, position)
         model.stack[model.stack.lastIndex] = Page.Reader(target).also { it.intention = page.intention }
-        model.update(model.settings.value.copy(language = other))
+        model.update { it.copy(language = other) }
     }
     ReadingLanguage(source.language) {
         if (it == other) {

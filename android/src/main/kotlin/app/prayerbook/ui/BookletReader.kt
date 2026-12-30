@@ -47,7 +47,7 @@ internal fun BookletReader(
             ReadingOptionsButton(model, passage = page, responsive = !litany && page.any { it.voice == Voice.RESPONSE },
                 litany = litany) {
                 if (canTranslate) ReadingLanguage(language) {
-                    model.update(model.settings.value.copy(language = it))
+                    model.update { current -> current.copy(language = it) }
                 }
             }
             if (!single) RoundAction(R.drawable.ic_list, words("Order of prayer", "Pagkakasunod ng dasal"),

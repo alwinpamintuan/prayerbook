@@ -75,7 +75,7 @@ class Library(context: Context) {
         .map { rows -> rows.map { it.item(recordings) } }
         .distinctUntilChanged()
 
-    suspend fun setPreferences(value: Preferences) = settings.update(value)
+    suspend fun updatePreferences(change: (Preferences) -> Preferences) = settings.update(change)
 
     suspend fun toggleFavorite(id: String): Boolean {
         require(id.isNotBlank()) { "Choose an item to favorite." }

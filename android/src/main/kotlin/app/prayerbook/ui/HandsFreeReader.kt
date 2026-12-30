@@ -38,7 +38,7 @@ internal fun HandsFreeReader(
     path: DevotionPath,
     index: Int,
     options: DevotionOptions,
-    update: (DevotionOptions) -> Unit,
+    update: ((DevotionOptions) -> DevotionOptions) -> Unit,
     linkedDay: Int?,
     covered: Boolean,
     previous: () -> Unit,
@@ -131,7 +131,7 @@ internal fun HandsFreeReader(
                     editing = true
                 }, switchView = {
                     interrupt()
-                    update(options.copy(countOnly = !countOnly))
+                    update { it.copy(countOnly = !it.countOnly) }
                 })
             }
             // Keep the same viewport at the Read more / Start boundary.
@@ -146,9 +146,15 @@ internal fun HandsFreeReader(
         }
     }
     if (editing) {
+        val opened = remember { options }
         PrayerPaceSheet(cues, item.id == "chaplet", seconds, vibrate, dismiss = { editing = false }) { duration, feedback ->
             clock.value = null
-            update(options.copy(seconds = duration, vibrate = feedback))
+            update { current ->
+                current.copy(
+                    seconds = if (duration != opened.seconds) duration else current.seconds,
+                    vibrate = if (feedback != opened.vibrate) feedback else current.vibrate,
+                )
+            }
             editing = false
         }
     }

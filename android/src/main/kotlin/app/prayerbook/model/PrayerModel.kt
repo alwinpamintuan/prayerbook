@@ -101,8 +101,15 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         if (stack.size > 1) stack.removeAt(stack.lastIndex)
     }
 
-    fun update(value: Preferences) {
-        viewModelScope.launch { library.setPreferences(value) }
+    fun update(change: (Preferences) -> Preferences) {
+        viewModelScope.launch { library.updatePreferences(change) }
+    }
+
+    internal fun updateDevotion(chaplet: Boolean, change: (DevotionOptions) -> DevotionOptions) {
+        update { current ->
+            if (chaplet) current.copy(chaplet = change(current.chaplet))
+            else current.copy(rosary = change(current.rosary))
+        }
     }
 
     fun favorite(item: Item) {
@@ -160,7 +167,7 @@ class PrayerModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try {
                 val additions = withContext(Dispatchers.IO) { StudioClient(code).sync(folder) }
-                if (code != settings.value.pairing) library.setPreferences(settings.value.copy(pairing = code.trim()))
+                if (code != settings.value.pairing) library.updatePreferences { it.copy(pairing = code.trim()) }
                 if (!silent || additions.isNotEmpty()) {
                     if (additions.isEmpty()) message(words("Studio is up to date", "Walang bagong album sa Studio"))
                     else message(words("Albums updated", "Na-update ang mga album"))

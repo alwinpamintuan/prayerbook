@@ -81,7 +81,7 @@ internal fun String.readingSample(): String {
 
 @Composable
 fun ReadingOptions(
-    prefs: Preferences, update: (Preferences) -> Unit, passage: List<Cue> = emptyList(),
+    prefs: Preferences, update: ((Preferences) -> Preferences) -> Unit, passage: List<Cue> = emptyList(),
     responsive: Boolean = false, litany: Boolean = false, distance: Boolean = false,
 ) {
     Column(Modifier.padding(horizontal = Space.edge), verticalArrangement = Arrangement.spacedBy(Space.gap)) {
@@ -89,11 +89,11 @@ fun ReadingOptions(
             Text(words("How you pray", "Paraan ng pagdarasal"), style = Type.strong)
             ChoiceGrid(listOf(false, true), 116.dp, prefs.groupReading, label = {
                 if (it) words("Group", "Sabay-sabay") else words("Personal", "Mag-isa")
-            }) { update(prefs.copy(groupReading = it)) }
+            }) { update { current -> current.copy(groupReading = it) } }
         }
         Text(words("Prayer text size", "Laki ng teksto ng dasal"), style = Type.strong)
         ChoiceGrid(PrayerSize.entries, 116.dp, prefs.prayerSize, label = { it.title() }) {
-            update(prefs.copy(prayerSize = it))
+            update { current -> current.copy(prayerSize = it) }
         }
         val sample = passage.ifEmpty {
             remember(prefs.language) { Prayers.familiar(prefs.language).single { it.id == "hail-mary" }.cues }
@@ -117,15 +117,15 @@ fun ReadingOptions(
         }
         SettingSwitch(words("Clear type", "Malinaw na titik"), prefs.clearType,
             words("Atkinson Hyperlegible for text and controls", "Atkinson Hyperlegible sa teksto at mga pindutan")) {
-            update(prefs.copy(clearType = it))
+            update { current -> current.copy(clearType = it) }
         }
         SettingSwitch(words("Higher contrast", "Mas malinaw na teksto"), prefs.highContrast,
             words("Stronger contrast for prayer text and controls", "Mas malinaw na dasal at mga pindutan")) {
-            update(prefs.copy(highContrast = it))
+            update { current -> current.copy(highContrast = it) }
         }
         SettingSwitch(words("Keep screen awake", "Panatilihing bukas ang screen"), prefs.keepAwake,
             words("While reading or pausing in silence", "Habang nagbabasa o nananahimik")) {
-            update(prefs.copy(keepAwake = it))
+            update { current -> current.copy(keepAwake = it) }
         }
     }
 }

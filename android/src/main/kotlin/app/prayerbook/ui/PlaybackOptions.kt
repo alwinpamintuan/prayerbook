@@ -61,7 +61,7 @@ internal fun PlaybackPreferences(
         verticalArrangement = Arrangement.spacedBy(Space.gap)) {
         if (speedAvailable) {
             Text(words("Playback speed", "Bilis ng pagbigkas"), style = Type.strong)
-            SpeedChoices(prefs.speed) { model.update(prefs.copy(speed = it)) }
+            SpeedChoices(prefs.speed) { model.update { current -> current.copy(speed = it) } }
         }
         extra()
         if (musicAvailable) MusicControls(model, prefs)
@@ -77,7 +77,7 @@ private fun SpeedChoices(selected: Float, onChange: (Float) -> Unit) {
 @Composable
 private fun MusicControls(model: PrayerModel, prefs: Preferences) {
     SettingSwitch(words("Background music", "Musika habang nagdarasal"), prefs.music) {
-        model.update(prefs.copy(music = it))
+        model.update { current -> current.copy(music = it) }
     }
     AnimatedVisibility(prefs.music, label = "music volume") {
         var adjusting by remember { mutableStateOf<Float?>(null) }
@@ -90,7 +90,7 @@ private fun MusicControls(model: PrayerModel, prefs: Preferences) {
                 Text("${(volume * 100).roundToInt()}%", style = Type.counter, color = MaterialTheme.colorScheme.primary)
             }
             FineSlider(volume, { adjusting = it }, label, onValueChangeFinished = {
-                adjusting?.let { model.update(prefs.copy(musicVolume = it)) }
+                adjusting?.let { model.update { current -> current.copy(musicVolume = it) } }
                 adjusting = null
             })
         }

@@ -58,7 +58,7 @@ private fun PlayerContent(
         val wide = maxHeight < 500.dp && maxWidth >= 540.dp
         val controls: @Composable () -> Unit = {
             PlaybackControls(interaction, now, prefs, compact) {
-                actions.model.update(prefs.copy(music = !prefs.music))
+                actions.model.update { it.copy(music = !it.music) }
             }
         }
         Column(Modifier.fillMaxSize()) {

@@ -22,7 +22,7 @@ import app.prayerbook.data.Preferences
 import app.prayerbook.design.*
 
 @Composable
-internal fun AppearanceOptions(prefs: Preferences, update: (Preferences) -> Unit) {
+internal fun AppearanceOptions(prefs: Preferences, update: ((Preferences) -> Preferences) -> Unit) {
     val colors = MaterialTheme.colorScheme
     val light = prayerColors(false, prefs.deviceColors, prefs.highContrast)
     val dark = prayerColors(true, prefs.deviceColors, prefs.highContrast)
@@ -30,7 +30,7 @@ internal fun AppearanceOptions(prefs: Preferences, update: (Preferences) -> Unit
         if (maxWidth < 352.dp || LocalDensity.current.fontScale > 1.1f) {
             Column {
                 for (mode in Appearance.entries) {
-                    RadioRow(mode.title(), prefs.appearance == mode) { update(prefs.copy(appearance = mode)) }
+                    RadioRow(mode.title(), prefs.appearance == mode) { update { it.copy(appearance = mode) } }
                 }
             }
         } else {
@@ -40,7 +40,7 @@ internal fun AppearanceOptions(prefs: Preferences, update: (Preferences) -> Unit
                     val border by animateColorAsState(if (selected) colors.primary else colors.outlineVariant,
                         MaterialTheme.motionScheme.fastEffectsSpec(), label = "appearance selection")
                     Column(Modifier.weight(1f).clip(Space.corner)
-                        .selectable(selected, role = Role.RadioButton) { update(prefs.copy(appearance = mode)) }
+                        .selectable(selected, role = Role.RadioButton) { update { it.copy(appearance = mode) } }
                         .padding(bottom = Space.small),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(Space.small)) {
@@ -62,7 +62,7 @@ internal fun AppearanceOptions(prefs: Preferences, update: (Preferences) -> Unit
             .padding(horizontal = Space.row, vertical = Space.small)) {
             SettingSwitch(words("Use device colors", "Mga kulay ng telepono"), prefs.deviceColors,
                 words("Match your wallpaper. Turn off for lilac.", "Itugma sa wallpaper. I-off para sa lila.")) {
-                update(prefs.copy(deviceColors = it))
+                update { current -> current.copy(deviceColors = it) }
             }
         }
     }

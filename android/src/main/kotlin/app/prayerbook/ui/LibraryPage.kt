@@ -86,7 +86,7 @@ internal fun LibraryPage(
         savedRows(items.take(MEDIA_PREVIEW_COUNT), actions, prefs.language) { options = it }
     }
     if (sorting) FavoriteSort(prefs.alphabeticalFavorites, close = { sorting = false }) {
-        model.update(prefs.copy(alphabeticalFavorites = it))
+        model.update { current -> current.copy(alphabeticalFavorites = it) }
         sorting = false
     }
     SavedItemMenu(options, actions, stars) { options = null }

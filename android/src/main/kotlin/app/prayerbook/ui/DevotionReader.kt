@@ -85,12 +85,8 @@ internal fun DevotionReader(
         LaunchedEffect(actions.controller) { actions.controller?.pause() }
     }
 
-    fun update(value: DevotionOptions) {
-        if (book != null) {
-            book.session.rosaryMode = value.mode
-            val shared = value.copy(mode = prefs.rosary.mode)
-            if (shared != prefs.rosary) model.update(prefs.copy(rosary = shared))
-        } else model.update(if (chaplet) prefs.copy(chaplet = value) else prefs.copy(rosary = value))
+    fun update(change: (DevotionOptions) -> DevotionOptions) {
+        model.updateDevotion(chaplet, change)
     }
 
     fun go(position: Int) {
@@ -154,7 +150,7 @@ internal fun DevotionReader(
     val readingOptions: (Boolean) -> Unit = { sheet = if (it) DevotionSheet.READING else null }
     val language: @Composable () -> Unit = {
         if (book != null) {
-            if (book.canTranslate) ReadingLanguage(item.language) { model.update(prefs.copy(language = it)) }
+            if (book.canTranslate) ReadingLanguage(item.language) { model.update { current -> current.copy(language = it) } }
         } else if (!chaplet) RosaryLanguage(model, item, index)
     }
     val list: @Composable () -> Unit = {
@@ -250,7 +246,10 @@ internal fun DevotionReader(
                 if (target != index) go(target)
                 view = DecadeView.ORDER
                 reveal = null
-                if (mode != options.mode) update(options.copy(mode = mode))
+                if (mode != options.mode) {
+                    if (book != null) book.session.rosaryMode = mode
+                    else update { it.copy(mode = mode) }
+                }
             }
             sheet = null
         }

@@ -1,6 +1,7 @@
 package app.prayerbook.data
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences as Stored
@@ -23,13 +24,16 @@ private val Context.settings by preferencesDataStore(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
-internal class LibrarySettings(private val context: Context) {
-    val values: Flow<Preferences> = context.settings.data.catch { failure ->
+internal class LibrarySettings(private val store: DataStore<Stored>) {
+    constructor(context: Context) : this(context.settings)
+
+    val values: Flow<Preferences> = store.data.catch { failure ->
         if (failure is IOException) emit(emptyPreferences()) else throw failure
     }.map { it.decode() }.distinctUntilChanged()
 
-    suspend fun update(value: Preferences) {
-        context.settings.edit { it.encode(value) }
+    suspend fun update(change: (Preferences) -> Preferences) {
+        // The screen may still be displaying the snapshot from before another write.
+        store.edit { stored -> stored.encode(change(stored.decode())) }
     }
 }
 

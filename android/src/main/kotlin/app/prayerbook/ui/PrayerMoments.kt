@@ -86,7 +86,7 @@ internal fun BeforePrayer(
             Modifier.padding(top = if (compact) Space.gap else Space.edge, bottom = Space.gap),
             style = Type.strong, textAlign = TextAlign.Center)
         RosaryModePicker(prefs.guide.mode) { mode ->
-            model.update(prefs.copy(guide = prefs.guide.copy(mode = mode)))
+            model.update { it.copy(guide = it.guide.copy(mode = mode)) }
         }
     }
     if (playback) RosaryPlaybackSheet(model) { playback = false }

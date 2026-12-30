@@ -111,11 +111,18 @@ private fun GuideSegment(
 @Composable
 internal fun RosaryPlaybackSheet(model: PrayerModel, dismiss: () -> Unit) {
     // A draft avoids changing the current cue or restarting its timer while exploring choices.
-    var guide by remember { mutableStateOf(model.settings.value.guide) }
-    var vibrate by remember { mutableStateOf(model.settings.value.rosary.vibrate) }
+    val opened = remember { model.settings.value }
+    var guide by remember { mutableStateOf(opened.guide) }
+    var vibrate by remember { mutableStateOf(opened.rosary.vibrate) }
     GuideEditor(words("Playback settings", "Mga setting ng gabay"), dismiss, save = {
-        val current = model.settings.value
-        model.update(current.copy(guide = guide, rosary = current.rosary.copy(vibrate = vibrate)))
+        val edited = guide
+        val feedback = vibrate
+        model.update { current ->
+            current.copy(
+                guide = current.guide.applyEdits(opened.guide, edited),
+                rosary = if (feedback != opened.rosary.vibrate) current.rosary.copy(vibrate = feedback) else current.rosary,
+            )
+        }
     }) {
         RosaryModePicker(guide.mode) { guide = guide.copy(mode = it) }
         GuideHeading(words("Narration speed", "Bilis ng gabay"))
@@ -137,9 +144,13 @@ internal fun RosaryPlaybackSheet(model: PrayerModel, dismiss: () -> Unit) {
 
 @Composable
 internal fun RosaryQuickSheet(model: PrayerModel, speed: Boolean, dismiss: () -> Unit) {
-    var guide by remember(speed) { mutableStateOf(model.settings.value.guide) }
+    val opened = remember(speed) { model.settings.value.guide }
+    var guide by remember(speed) { mutableStateOf(opened) }
     val title = if (speed) words("Narration speed", "Bilis ng gabay") else words("Sound", "Tunog")
-    GuideEditor(title, dismiss, save = { model.update(model.settings.value.copy(guide = guide)) }) {
+    GuideEditor(title, dismiss, save = {
+        val edited = guide
+        model.update { it.copy(guide = it.guide.applyEdits(opened, edited)) }
+    }) {
         if (speed) SpeedSegments(guide.speed) { guide = guide.copy(speed = it) }
         else SoundSegments(guide.sound) { guide = guide.copy(sound = it) }
     }

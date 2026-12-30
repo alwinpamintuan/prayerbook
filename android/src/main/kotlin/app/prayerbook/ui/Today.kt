@@ -171,7 +171,7 @@ fun Today(actions: Actions, shelves: List<Shelf>, prefs: Preferences) {
     if (showingPlaces && saved.isNotEmpty()) SavedPlacesSheet(saved) { showingPlaces = false }
     if (editing && shortcuts.isNotEmpty()) {
         DailyPinEditor(choices, prefs.dailyPins, dismiss = { editing = false }) { pins ->
-            model.update(prefs.copy(dailyPins = pins))
+            model.update { it.copy(dailyPins = pins) }
             editing = false
         }
     }

@@ -160,8 +160,8 @@ private fun RoutineHandsFree(
     val options = if (chaplet) prefs.chaplet else prefs.rosary
     val audio = model.playback.state.collectAsStateWithLifecycle()
     val playing by remember(audio) { derivedStateOf { audio.value.playing } }
-    fun update(value: DevotionOptions) {
-        model.update(if (chaplet) prefs.copy(chaplet = value) else prefs.copy(rosary = value))
+    fun update(change: (DevotionOptions) -> DevotionOptions) {
+        model.updateDevotion(chaplet, change)
     }
     HandsFreeReader(reading.item, requireNotNull(reading.devotion), index, options, ::update, linkedDay = null,
         covered = covered || playing || model.pendingLink != null || model.proposal != null,

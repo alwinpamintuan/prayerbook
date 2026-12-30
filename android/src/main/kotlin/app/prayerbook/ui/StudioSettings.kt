@@ -25,7 +25,7 @@ fun StudioSettings(model: PrayerModel, prefs: Preferences) {
                 Text(words("Paired. Prayerbook checks for new albums when it opens on your home network.",
                     "Konektado. Tinitingnan ang mga bagong album kapag binuksan ang app sa inyong Wi-Fi."), style = Type.body)
                 Primary(words("Sync now", "I-sync ngayon"), R.drawable.ic_refresh_cw, Modifier.fillMaxWidth()) { model.sync() }
-                TextButton(onClick = { model.update(prefs.copy(pairing = "")) }, enabled = !model.syncing) {
+                TextButton(onClick = { model.update { it.copy(pairing = "") } }, enabled = !model.syncing) {
                     Text(words("Forget this computer", "Kalimutan ang computer"))
                 }
             } else {

@@ -13,7 +13,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -84,6 +86,37 @@ class LibraryStorageTest {
             }
         } finally {
             context.deleteDatabase(dbName)
+        }
+    }
+
+    @Test fun queuedChangesKeepTheSelectedVoiceWhenBeginningARosary() = runBlocking {
+        val file = File(context.cacheDir, "${UUID.randomUUID()}.preferences_pb")
+        val job = SupervisorJob()
+        try {
+            withTimeout(15_000) {
+                val store = PreferenceDataStoreFactory.create(
+                    scope = CoroutineScope(Dispatchers.IO + job),
+                    produceFile = { file },
+                )
+                val settings = LibrarySettings(store)
+                val initial = Preferences(language = Language.FIL, music = true)
+                store.edit { it.encode(initial) }
+                // Submit all intents from one displayed state without waiting for a UI refresh.
+                coroutineScope {
+                    launch { settings.update { it.copy(guide = it.guide.copy(mode = GuideMode.LEAD)) } }
+                    launch { settings.update { it.copy(rosary = it.rosary.copy(mode = PrayerMode.HANDS_FREE)) } }
+                    launch { settings.update { it.copy(rosary = it.rosary.copy(countOnly = true)) } }
+                    launch { settings.update { it.copy(pairing = "test-pair") } }
+                }
+                assertEquals(initial.copy(
+                    guide = initial.guide.copy(mode = GuideMode.LEAD),
+                    rosary = initial.rosary.copy(mode = PrayerMode.HANDS_FREE, countOnly = true),
+                    pairing = "test-pair",
+                ), settings.values.first())
+            }
+        } finally {
+            job.cancelAndJoin()
+            file.delete()
         }
     }
 

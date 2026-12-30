@@ -5,6 +5,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class DevotionSettingsTest {
+    @Test fun anOpenGuideDraftOnlySavesTheFieldsThatChanged() {
+        val opened = GuideOptions()
+        val current = opened.copy(mode = GuideMode.LEAD, responseSeconds = 18, sound = 2)
+        val edited = opened.copy(speed = 1.2f, gap = 2, between = 1)
+        assertEquals(current.copy(speed = 1.2f, gap = 2, between = 1), current.applyEdits(opened, edited))
+        assertEquals(current, current.applyEdits(opened, opened))
+        assertEquals(edited, opened.applyEdits(opened, edited))
+        assertEquals(current, opened.applyEdits(opened, current))
+    }
+
     @Test fun guideSettingsSurviveIndependentlyOfTheFullPlayerAndSilentTimer() {
         val selection = Preferences(
             speed = 1.5f, music = false,

@@ -80,13 +80,13 @@ fun Settings(model: PrayerModel, prefs: Preferences) {
         Picker.SCHEDULE -> PreferencePicker(rosary, { picker = null }) {
             RadioRow(schedule(false), !prefs.seasonal,
                 words("Glorious Mysteries every Sunday.", "Mga Misteryo ng Luwalhati tuwing Linggo.")) {
-                model.update(prefs.copy(seasonal = false))
+                model.update { it.copy(seasonal = false) }
                 picker = null
             }
             RadioRow(schedule(true), prefs.seasonal, words(
                 "Joyful in Advent, Sorrowful in Lent and Glorious on other Sundays.",
                 "Tuwa sa Adbiyento, Hapis sa Kuwaresma at Luwalhati sa ibang Linggo.")) {
-                model.update(prefs.copy(seasonal = true))
+                model.update { it.copy(seasonal = true) }
                 picker = null
             }
         }
@@ -101,7 +101,7 @@ private fun LanguagePicker(model: PrayerModel, prefs: Preferences, title: String
     var requested by rememberSaveable { mutableStateOf<Language?>(null) }
     var places by remember { mutableStateOf<LanguageBookmark?>(null) }
     fun switchTo(language: Language) {
-        model.update(prefs.copy(language = language))
+        model.update { it.copy(language = language) }
         dismiss()
     }
     LaunchedEffect(requested) {
