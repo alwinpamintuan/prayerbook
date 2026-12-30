@@ -1,5 +1,11 @@
 pass
 
+# Build receipt for 0.12.1
+
+Android version code 25. The offline verification script passed with 147 Gradle tasks (41 executed and 106 up to date), including screen tokens, both APK variants, Android test APK, guide export, lint and Studio. All 290 JVM tests passed without skips (72 core, 201 Android, 17 Studio). Lint found no errors and reported 11 debug and 7 release warnings about dependency updates, target API and available storage. Gradle and the JBR also emit deprecation and native-access notices.
+
+Checked the Studio launcher and the English Hail Mary audio and cue times (19,338 ms, two cues). Verified the debug APK v2 signature and both review package hashes. Installed and packaged debug APK SHA-256 `151151de02a3864e6160515ce9f4d97a2fc9e9adfb0a49b4806f575211c70eb8`. The release APK is unsigned. [Android checks](../03_verify/check.md)
+
 # Build receipt for 0.12.0
 
 Android version code 24. The offline Gradle run completed 98 tasks, including the screen token gate, guide export, both APKs, lint and Studio distribution. All 269 JVM tests passed without skips (72 core, 184 Android, 13 Studio). Lint found zero errors and two existing warnings for target API and available recording storage. Gradle and JBR still issue deprecation or restricted-access warnings.

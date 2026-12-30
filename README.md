@@ -2,12 +2,12 @@
 
 An offline Catholic prayer companion for Android, in English and Filipino. Follow the Rosary one bead at a time, pray with family, or return to a saved place in a booklet. Prayerbook Studio lets you prepare collections on Windows and send them to a phone by file or paired local Wi-Fi.
 
-**Family preview 0.12.0** · Android 8.0+ · [English screens](checks/03_verify/screens/v120-en.png) · [Filipino screens](checks/03_verify/screens/v120-fil.png) · [Verification](checks/03_verify/check.md)
+**Family preview 0.12.1** · Android 8.0+ · [English screens](checks/03_verify/screens/v121-en.png) · [Filipino screens](checks/03_verify/screens/v121-fil.png) · [Verification](checks/03_verify/check.md)
 
 ## Try it in airplane mode
 
-1. Start a new Rosary. Choose **Pray with me** for both voices, **Lead me** to say the response yourself, or **Silent** for a timer. Tap play at the first Hail Mary in a decade. The English Hail Mary has audio. Filipino has timed text. The opening, transitions and closing prayers advance by hand.
-2. Tap the mystery above the prayer for reflection, **Aa** for language, or the strand to correct the count. **Use my own rosary** opens the first decade with its prayers folded into rows. Switch to **Guided** for manual reading and Focus.
+1. Start a new Rosary. Choose **Read** for your own pace or timed beads, **Pray along** for a guide, or **My rosary** for physical beads. Read the opening prayers and tap Play at the first Hail Mary in a decade. English has recorded speech. Filipino uses timed text. Large print waits for you to advance each phrase.
+2. In **Pray along**, choose **Both voices** or **I’ll respond**. Follow the moving highlight. Add five seconds to this answer or wait until you tap. Tap the mystery to reflect, **Aa** to change language, or the strand to correct the count. Tap the mode name to switch without losing the bead.
 3. Open **The Angelus** and try Personal, Together and Responses. The English Hail Mary still has the synchronized narration sample.
 4. Open the calendar and choose November 2 to explore Undas. Previewing another date keeps your personal progress intact.
 
@@ -61,7 +61,7 @@ if ((& $adb -s $serial emu avd name | Select-Object -First 1) -ne 'PrayerbookTes
 .\_tools\studio-transfer.ps1 -Serial $serial
 ```
 
-On an unlocked, disposable English fixture with normal text size, run `python -I _tools/rosary-smoke.py --serial $serial`. Start with fresh debug data or the **Lead me**, first mystery, bead-five bookmark left by the check. It changes test progress, checks pause and restart, and saves captures under `.work/rosary-smoke/`. See [device and release checks](checks/03_verify/CONTEXT.md) for manual coverage.
+On an unlocked, disposable English fixture with normal text size, run `python -I _tools/rosary-smoke.py --serial $serial`. Start with fresh debug data or the **Pray along** / **I’ll respond**, first mystery, bead-five bookmark left by the check. It changes test progress, checks pause and restart, and saves captures under `.work/rosary-smoke/`. See [device and release checks](checks/03_verify/CONTEXT.md) for manual coverage.
 
 The [roadmap](GOAL.md) tracks the remaining family review and public release work. No public release, account service or automatic upload is configured.
 

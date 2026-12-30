@@ -1,5 +1,13 @@
 # Prayerbook design language
 
+## The Rosary in 0.12.1
+
+[English on Android](../checks/03_verify/screens/v121-en.png) · [Filipino on Android](../checks/03_verify/screens/v121-fil.png)
+
+Use three choices throughout the standalone Rosary. Read offers a timer or manual turns. Pray along lets the reader choose who responds. My rosary opens a compact order of prayer. Show the current settings first and keep Apply reachable when more options expand.
+
+Give both speakers the same prayer type. Reserve the answer controls and timer space on both turns. Slide a single device-colored highlight between the measured text blocks using the litany’s 305 ms easing. Keep text, bead strand and transport stationary. With animations disabled, change the selection immediately. At large type, use manual phrases with a visible count and let the reader finish a long line before advancing.
+
 ## Rosary companion in 0.12.0
 
 [English on Android](../checks/03_verify/screens/v120-en.png) · [Filipino on Android](../checks/03_verify/screens/v120-fil.png)

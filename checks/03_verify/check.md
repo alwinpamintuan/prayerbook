@@ -1,5 +1,16 @@
 pass
 
+# Family preview 0.12.1 verification
+
+[Before and after](screens/v121-en.png) · [Filipino in dark mode](screens/v121-fil.png) · [Build receipt](../02_build/check.md)
+
+The English comparison uses the 0.12.0 Android review captures and the new 0.12.1 captures. Screens are from PrayerbookTest at 412 × 892 dp. The old mode picker shows bead one and the new picker shows bead five. The Filipino board includes a physical Rosary screen from the integration run before the final settings spacing change.
+
+- Installed 0.12.1 (25) over 0.12.0 (24) on API 37 emulator-5594 in airplane mode. The saved fifth bead of the Glorious Mysteries and the choice to say the response survived the update. The pause and restart smoke check passed on the saved fixture. Restart preserves the bead. The exact speaking turn lasts only for an open visit.
+- The Annunciation on bead five kept identical text bounds at the handoff. On the 1030 × 2230 display, the two English passages stayed at y=795–1095 and 1235–1460 px. In Filipino the corresponding bounds were 730–1105 and 1225–1525 px. Recorded the native slide locally. English follows the bundled audio. Filipino uses timed text.
+- Checked Read, Pray along and My rosary, inline expansion, settings cancellation, additional response time, waiting for a tap and continuing to bead six. Observed a paused seven-second response through a speed change, meditation, silence, mode changes and switching language. Tested the one-minute timer and the enlarged Filipino manual phrases with Read more at 360 × 780 dp and 200% text.
+- Passed 42 Android instrumentation tests plus the paired Studio transfer over ADB. Physical audio, TalkBack, haptics, home Wi-Fi, the family trial and production signing still need separate verification.
+
 # Maintenance verification after 0.12.0
 
 Local cleanup from `11733c6` through `a75cc94`. Android stays at 0.12.0 (24). The tagged family preview receipt below remains unchanged.

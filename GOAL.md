@@ -2,6 +2,12 @@
 
 Build an offline English and Filipino prayer companion for Android. Start with family use and keep the same application ready for a future public release.
 
+## Family preview 0.12.1
+
+Give the Rosary three clear choices in English and Filipino. Slide the highlight between speakers while the words, beads and controls stay still. Keep the speaking turn through a change of pace, reflection or silence within a visit. [Native comparisons and checks](checks/03_verify/check.md).
+
+Next, try a full decade on the family phone. Check the handoff against audible speech, one-handed controls, large print and resuming after an interruption.
+
 ## Family preview 0.12.0
 
 Choose how to pray before starting the Rosary. Offer a two-voice English Hail Mary, a timed response, and Filipino timed text. Keep room for a physical rosary, the mystery meditation, and a return from silence to the same bead. See [the Android captures and checks](checks/03_verify/check.md).
