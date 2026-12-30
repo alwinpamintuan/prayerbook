@@ -139,26 +139,35 @@ internal class StudioState(val home: File, private val scope: CoroutineScope) {
     }
 
     fun refresh() = runTask(library::catalog) { releases = it }
-    fun startCollection(id: String, previewFilipino: Boolean) = beforeLeaving {
-        runTask({ library.startCollection(id) }) { next ->
-            load(next, true)
+
+    private fun openDraft(read: () -> Draft, afterLoad: () -> Unit) = beforeLeaving {
+        val snapshot = draft
+        runTask(read) { next ->
+            val replace = {
+                load(next, true)
+                afterLoad()
+            }
+            // Discard approval only covers the draft as it was when the read began.
+            if (draft == snapshot) replace() else confirmLeave = replace
+        }
+    }
+
+    fun startCollection(id: String, previewFilipino: Boolean) =
+        openDraft({ library.startCollection(id) }) {
             filipino = previewFilipino
             section = Section.Entries
             info = words("Editing the original collection. Publish or export revision ${album.version} to update the phone.",
                 "Orihinal ang gamit mo. Ilathala o i-export ang bersyon ${album.version} para ma-update ang telepono.")
         }
-    }
 
-    fun open(file: File, previewFilipino: Boolean? = null) = beforeLeaving {
-        runTask({ library.open(file) }) { next ->
-            load(next, true)
+    fun open(file: File, previewFilipino: Boolean? = null) =
+        openDraft({ library.open(file) }) {
             if (previewFilipino != null) {
                 filipino = previewFilipino
                 section = Section.Entries
             }
             info = words("Opened for editing. Publish to add a new revision.", "Bukas na ang album. Ilathala para magdagdag ng bagong bersyon.")
         }
-    }
 
     private fun markSaved(snapshot: Draft) {
         if (album.id != snapshot.album.id) return

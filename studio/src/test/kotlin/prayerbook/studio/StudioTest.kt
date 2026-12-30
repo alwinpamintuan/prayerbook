@@ -202,6 +202,43 @@ class StudioTest {
         assertEquals(Section.Entries, state.section)
     }
 
+    @Test fun openingAFileProtectsEditsMadeWhileItLoads() = runBlocking {
+        val file = library.publish(draft).file
+        val state = StudioState(home, this)
+        val edited = state.draft.change(state.album.copy(titleEn = "Still editing"))
+        state.open(file, previewFilipino = true)
+        // The UI continuation cannot apply the result before this coroutine yields.
+        assertTrue(state.busy)
+        state.edit(edited)
+        coroutineContext.job.children.toList().joinAll()
+        assertEquals(edited, state.draft)
+        assertTrue(state.dirty && !state.busy && !state.filipino)
+        assertEquals(Section.Details, state.section)
+
+        val discard = requireNotNull(state.confirmLeave)
+        state.confirmLeave = null
+        discard()
+        assertEquals(draft.album.copy(version = 2), state.album)
+        assertTrue(state.idLocked && state.filipino && !state.dirty)
+        assertEquals(Section.Entries, state.section)
+    }
+
+    @Test fun earlierDiscardConfirmationDoesNotCoverLaterEdits() = runBlocking {
+        val state = StudioState(home, this)
+        state.edit(draft)
+        state.startCollection(Devotions.albums.first().id, previewFilipino = true)
+        val proceed = requireNotNull(state.confirmLeave)
+        state.confirmLeave = null
+        proceed()
+        val edited = draft.change(draft.album.copy(titleEn = "Changed again"))
+        state.edit(edited)
+        coroutineContext.job.children.toList().joinAll()
+        assertTrue(state.confirmLeave != null)
+        state.confirmLeave = null
+        assertEquals(edited, state.draft)
+        assertTrue(state.dirty && !state.busy && !state.filipino)
+    }
+
     @Test fun editingReorderingAndPublishing() {
         val recording = File(home, "Filipino voice.MP3").apply { writeText("ID3 recording") }
         val attached = draft.attach(recording) { asset ->
