@@ -2,7 +2,10 @@ package app.prayerbook.data
 
 import android.content.Context
 import android.net.Uri
+import androidx.room.withTransaction
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -64,7 +67,8 @@ data class Checkpoint(val id: String, val language: Language, val revision: Int,
 /** Application-scoped personal data. Studio imports never write to these tables or files. */
 class Library(context: Context) {
     private val app = context.applicationContext
-    private val dao = LibraryDatabase.open(app).library()
+    private val database = LibraryDatabase.open(app)
+    private val dao = database.library()
     private val recordings = File(app.noBackupFilesDir, "recordings")
     private val settings = LibrarySettings(app)
 
@@ -112,18 +116,23 @@ class Library(context: Context) {
     }
 
     suspend fun remove(item: PersonalItem) = withContext(Dispatchers.IO + NonCancellable) {
-        // Only trust the stored filename, even if a caller constructed a new PersonalItem.
-        val row = dao.remove(item.id)
-        row?.file(recordings)?.let { file ->
-            if (!file.delete() && file.exists()) error("The recording could not be removed from storage.")
-        }
-        Unit
+        database.removePersonalItem(item.id, recordings)
     }
 
     suspend fun rename(item: PersonalItem, title: String) {
         val name = title.cleanTitle()
         require(name.isNotEmpty()) { "Enter a title." }
         check(dao.rename(item.id, name) == 1) { "This item is no longer in your library." }
+    }
+}
+
+/** Only remove the stored basename. A failed unlink rolls back the row, heart and position.
+ * An already missing file is safe to retry if the previous commit was interrupted. */
+internal suspend fun LibraryDatabase.removePersonalItem(id: String, recordings: File) {
+    withTransaction {
+        val file = library().remove(id)?.file(recordings) ?: return@withTransaction
+        if (file.isDirectory) throw IOException("Expected a recording file.")
+        Files.deleteIfExists(file.toPath())
     }
 }
 

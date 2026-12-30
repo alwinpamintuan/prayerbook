@@ -89,6 +89,41 @@ class LibraryStorageTest {
         }
     }
 
+    @Test fun failedFileRemovalLeavesTheRecordingAndReferencesAvailableForRetry() = runBlocking {
+        val name = "remove-${UUID.randomUUID()}"
+        val folder = File(context.cacheDir, name)
+        val db = Room.databaseBuilder(context, LibraryDatabase::class.java, name).build()
+        val row = PersonalRow("${PERSONAL_PREFIX}test", "Fixture", "test.wav")
+        val path = File(folder, "test.wav")
+        val mark = Checkpoint(row.id, Language.EN, 1, 1000)
+        try {
+            val dao = db.library()
+            dao.insert(row)
+            dao.toggleFavorite(row.id)
+            dao.save(ResumeRow(mark))
+            // A directory at the expected filename cannot be removed as a recording.
+            assertTrue(path.mkdirs())
+            val failure = runCatching { db.removePersonalItem(row.id, folder) }.exceptionOrNull()
+            assertTrue(failure is java.io.IOException)
+            assertEquals(row, dao.items().first().single())
+            assertEquals(listOf(row.id), dao.favorites().first())
+            assertEquals(mark, dao.checkpoint().first())
+            assertTrue(path.delete())
+            path.writeText("test")
+            db.removePersonalItem(row.id, folder)
+            assertFalse(path.exists())
+            assertTrue(dao.items().first().isEmpty())
+            assertTrue(dao.favorites().first().isEmpty())
+            assertNull(dao.checkpoint().first())
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+            path.delete()
+            folder.delete()
+        }
+        Unit
+    }
+
     @Test fun queuedChangesKeepTheSelectedVoiceWhenBeginningARosary() = runBlocking {
         val file = File(context.cacheDir, "${UUID.randomUUID()}.preferences_pb")
         val job = SupervisorJob()
