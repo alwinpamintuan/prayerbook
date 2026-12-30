@@ -1,5 +1,17 @@
 pass
 
+# Family preview 0.12.0 verification
+
+[English](screens/v120-en.png) · [Filipino](screens/v120-fil.png) · [Build receipt](../02_build/check.md)
+
+The boards show native Android captures from the 0.12 integration run, in light and dark device colors at 412 × 892 dp. Labels are outside the screens. The final build includes a countdown rounding fix, small spacing and inset refinements and a shared recording lookup.
+
+- On PrayerbookTest, API 37, emulator-5594, installed over the existing 0.11.0 test app with airplane mode enabled. The saved Creed and the independent Undas fourth-bead summary were present. All 41 instrumentation tests passed on the final build, including packaged guide matching, device colors, storage, bookmarks and Studio transfer.
+- In English, observed the speaker highlight change, switched to Lead me, paused the answer on bead five, resumed and verified automatic advance to six. The sound sheet paused playback. Reflection and language switching kept the same bead. The Filipino text flow supported a timed response, a changed pace and a stop at Glory Be after bead ten.
+- Expanded the physical Hail Mary inline. Checked a saved physical bead entering its full prayer and returning. Entered untimed silence, started the one-minute timer and returned through meditation. Inspected Filipino at 360 × 780 dp and 200% type.
+- Reopened the saved English Rosary in the signed debug build at bead six. Opening settings during playback left it paused. Switching to the silent timer and back kept the same bead. At 200% type the silence controls scrolled clear of the status bar.
+- The guide is foreground-only. English speech covers the Hail Mary. Filipino uses timing without speech. A user must start each decade's repeated prayers and advance the other texts. Test speaker balance, Bluetooth, audio interruptions, haptics and TalkBack on the family phone. The headless emulator ran without audible output. The instrumentation transfer test does not establish home Wi-Fi reliability.
+
 # Family preview 0.11.1 verification
 
 [English before and after](screens/v111-en.png) · [Filipino before and after](screens/v111-fil.png) · [Build receipt](../02_build/check.md)

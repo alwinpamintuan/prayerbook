@@ -1,5 +1,13 @@
 # Prayerbook design language
 
+## Rosary companion in 0.12.0
+
+[English on Android](../checks/03_verify/screens/v120-en.png) · [Filipino on Android](../checks/03_verify/screens/v120-fil.png)
+
+Use the device palette for the selection, speaker highlight, drawn rosary and controls. Keep the chapel, painting and candle in their original colors. The two speaking roles share a position and transport. Move emphasis to the next speaker without moving the buttons. In Lead me the response gets a larger reading style and a countdown. At large font scales stack choices, make the whole settings list scrollable and keep all prayer text reachable.
+
+Keep the same bead when opening a reflection. An untimed pause is the default. Finishing a timed pause still leaves the choice to return with the reader. Playback preferences apply on Done. The guide and library player use separate clocks and speeds.
+
 ## Reader refinements in 0.11.1
 
 [English comparison](../checks/03_verify/screens/v111-en.png) · [Filipino comparison](../checks/03_verify/screens/v111-fil.png)

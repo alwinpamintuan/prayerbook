@@ -1,5 +1,7 @@
 # Prayerbook artwork
 
+The 0.12 Sacred silence illustration is a transparent export of the original candle drawing from the approved Rosary study. The floral rosary and two-voice cross are native Canvas drawings colored by the active Material palette.
+
 ## Android 0.10
 
 The approved calendar drawings supply the [San Pedro portrait](../android/src/main/res/drawable-nodpi/pedro_coast.webp), [Saint Jude harbor](../android/src/main/res/drawable-nodpi/jude_harbor.webp) and [Rosary overlay](../android/src/main/res/drawable-nodpi/rosary_filigree.webp). They are local WebP exports at three times the study scale. The portrait is an interpretation. Reuse the sunset shrine print on the feast card, the blue church for San Lorenzo and the original Marian painting beneath the beads. Today uses the Rosary mystery artwork for the selected day, with a warm gradient behind the title.
