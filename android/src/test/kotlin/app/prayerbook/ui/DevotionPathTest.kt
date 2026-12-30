@@ -41,6 +41,23 @@ class DevotionPathTest {
         }
     }
 
+    @Test fun onlyHandsFreeTransitionsBetweenMysteriesCanSkipOrPause() = forEachDevotion { path, rosary ->
+        val announcements = path.steps.indices.filter {
+            path.page(it, GUIDED) == DevotionPage.MYSTERY
+        }
+        val boundaries = announcements.drop(1)
+        assertEquals(if (rosary) 4 else 0, boundaries.size)
+        for (target in 1..path.steps.lastIndex) {
+            val from = target - 1
+            assertEquals(Advance(target), path.advance(from, handsFree = false, pauseMillis = 0L))
+            assertEquals(Advance(target), path.advance(from, handsFree = true, pauseMillis = null))
+            val crossing = target in boundaries
+            assertEquals(Advance(target, pause = crossing), path.advance(from, handsFree = true, pauseMillis = 5000L))
+            assertEquals(Advance(if (crossing) target + 1 else target),
+                path.advance(from, handsFree = true, pauseMillis = 0L))
+        }
+    }
+
     @Test fun onlyTenSmallBeadsPerDecadeCanBeTimed() = forEachDevotion { path, rosary ->
         val steps = path.steps
         val timed = steps.indices.filter { path.page(it, HANDS_FREE) == DevotionPage.TIMED }

@@ -138,14 +138,9 @@ internal fun DevotionReader(
     val choose = { sheet = DevotionSheet.PRAYERS }
     val previous = { go(index - 1) }
     val next = {
-        val target = index + 1
-        val boundary = handsFree && cue.decade > 0 && steps.getOrNull(target)?.let { it.text == it.mystery } == true
-        val wait = prefs.guide.mysteryPauseMillis.takeIf { boundary }
-        if (wait == 0L) go(target + 1)
-        else {
-            go(target)
-            if (wait != null) intermission = target
-        }
+        val move = path.advance(index, handsFree, prefs.guide.mysteryPauseMillis)
+        go(move.index)
+        if (move.pause) intermission = move.index
     }
     val readingOptions: (Boolean) -> Unit = { sheet = if (it) DevotionSheet.READING else null }
     val language: @Composable () -> Unit = {

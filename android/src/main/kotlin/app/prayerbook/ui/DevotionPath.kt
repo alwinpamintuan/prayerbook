@@ -16,6 +16,8 @@ internal enum class DecadeView { ORDER, REFLECTION, TEXT }
 
 internal enum class DevotionPage { PRAYER, MYSTERY, DECADE, TIMED, LINKED_END }
 
+internal data class Advance(val index: Int, val pause: Boolean = false)
+
 /** A position always counts a whole prayer in the original edition. Changing modes
  * changes the visible page, never the bookmark or the number of prayers in a decade. */
 internal class DevotionPath(val groups: List<List<Cue>>) {
@@ -32,6 +34,19 @@ internal class DevotionPath(val groups: List<List<Cue>>) {
             mode == PrayerMode.CONTEMPLATIVE -> DevotionPage.DECADE
             mode == PrayerMode.HANDS_FREE && cue.bead in 1..10 -> DevotionPage.TIMED
             else -> DevotionPage.PRAYER
+        }
+    }
+
+    /** The initial announcement is always manual. Only later mysteries follow the chosen pause. */
+    fun advance(index: Int, handsFree: Boolean, pauseMillis: Long?): Advance {
+        val target = index + 1
+        val next = steps.getOrNull(target)
+        if (!handsFree || steps[index].decade <= 0 || next == null || next.text != next.mystery)
+            return Advance(target)
+        return when (pauseMillis) {
+            null -> Advance(target)
+            0L -> Advance(target + 1)
+            else -> Advance(target, pause = true)
         }
     }
 
