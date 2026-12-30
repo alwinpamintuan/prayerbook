@@ -1,5 +1,14 @@
 pass
 
+# Maintenance verification after 0.12.0
+
+Local cleanup from `11733c6` through `a75cc94`. Android stays at 0.12.0 (24). The tagged family preview receipt below remains unchanged.
+
+- A clean Windows checkout passed [verification](../../_tools/verify.ps1) offline using the installed SDK, JBR 25 and cached dependencies. All 147 Gradle tasks ran. Core passed 72 tests, Android debug 191 and Studio 17. Android has no separate release unit-test task. Both variants assembled and passed lint with warnings. The release APK is unsigned.
+- PrayerbookTest on emulator-5596 passed 42 instrumentation checks and the paired Studio transfer over ADB. Installed the debug update over 0.12.0 and checked the **Lead me** bead-five pause and restart. Switched languages, exercised Angelus reading modes and returned from November 2 with the bookmark intact. A Hail Mary favorite and paused listening position survived a restart.
+- Eight Android comparisons covered Today, the reader and playback settings, including Filipino, dark mode and 200% text. Excluding the top status area, differences were confined to the system gesture bar. All 16 Studio renders matched the baseline byte for byte.
+- OSV reported zero matches across 331 resolved Maven versions. Verified both review package hashes, the debug APK signature and the launcher in the extracted ZIP. Keep generated evidence local. Hosted CI, physical audio and accessibility, home Wi-Fi and release signing remain unverified.
+
 # Family preview 0.12.0 verification
 
 [English](screens/v120-en.png) · [Filipino](screens/v120-fil.png) · [Build receipt](../02_build/check.md)
